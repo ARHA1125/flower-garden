@@ -172,7 +172,7 @@ export default function LandingPage() {
           {/* Footer CTA (Kontak & Shopee) */}
           <footer className="w-full mt-16 pt-6 flex flex-col gap-3">
             <a
-              href="https://wa.me/6281234567890"
+              href="https://wa.me/6282334354865"
               target="_blank"
               rel="noopener noreferrer"
               className="w-full py-3 bg-stone-900 text-white text-center text-xs font-medium tracking-[0.25em] uppercase rounded-lg hover:bg-stone-800 transition"
