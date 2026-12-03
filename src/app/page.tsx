@@ -1,74 +1,40 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { Great_Vibes } from 'next/font/google';
+import { THEMES, WHATSAPP_NUMBER, getOrderWhatsAppUrl } from '@/lib/templates';
 
-// Font script untuk tulisan tangan logo "Jangmi Design" di kiri atas
 const scriptFont = Great_Vibes({
   subsets: ['latin'],
   weight: '400',
 });
 
-interface ThemeItem {
-  id: string;
-  title: string;
-  previewImage: string;
-  demoUrl: string;
-  available: boolean;
-}
-
-const THEMES: ThemeItem[] = [
-  {
-    id: '1',
-    title: 'Tema 1',
-    previewImage: '/images/tema-1.jpg',
-    demoUrl: '#demo-tema-1',
-    available: true,
-  },
-  {
-    id: '2',
-    title: 'Tema 2',
-    previewImage: '/images/tema-2.jpg',
-    demoUrl: '#demo-tema-2',
-    available: false,
-  },
-  {
-    id: '3',
-    title: 'Tema 3',
-    previewImage: '/images/tema-3.jpg',
-    demoUrl: '#demo-tema-3',
-    available: true,
-  },
-  {
-    id: '4',
-    title: 'Tema 4',
-    previewImage: '/images/tema-4.jpg',
-    demoUrl: '#demo-tema-4',
-    available: true,
-  },
-];
-
 export default function LandingPage() {
   return (
     <main className="min-h-screen w-full overflow-x-hidden scroll-smooth">
-      
       {/* =========================================================
-          BAGIAN 1: HERO SECTION (KEDUA GAMBAR MEPET)
+          BAGIAN 1: HERO SECTION
       ========================================================= */}
       <section className="relative w-full min-h-screen bg-white flex flex-col justify-between overflow-hidden px-6 md:px-14 pt-8 pb-6">
         
-        {/* Brand / Logo di Kiri Atas */}
-        <header className="w-full max-w-7xl mx-auto z-20">
-          <a
-            href="#"
+        {/* Brand / Logo & Link Login Klien */}
+        <header className="w-full max-w-7xl mx-auto z-20 flex items-center justify-between">
+          <Link
+            href="/"
             className={`${scriptFont.className} text-3xl md:text-4xl text-rose-800 tracking-wide inline-block`}
           >
             Flower Garden
-          </a>
+          </Link>
+
+          <Link
+            href="/login"
+            className="text-xs font-medium tracking-[0.2em] text-stone-700 hover:text-rose-800 uppercase transition"
+          >
+            Client Area
+          </Link>
         </header>
 
-        {/* Konten Visual Hero (Menggunakan justify-center & negative margin agar mepet) */}
+        {/* Konten Visual Hero */}
         <div className="relative w-full max-w-7xl mx-auto flex-1 flex flex-col md:flex-row items-center justify-center my-auto py-4">
-          
-          {/* Gambar 1: Amplop Undangan */}
           <div className="relative w-[320px] sm:w-[420px] md:w-[540px] lg:w-[900px] aspect-square flex items-center justify-center z-10">
             <Image
               src="/images/Custom Digital Invitations.png"
@@ -79,7 +45,6 @@ export default function LandingPage() {
             />
           </div>
 
-          {/* Gambar 2: Kartu Fitur & Keunggulan (Ditarik mendekat dengan negative margin) */}
           <div className="relative w-[300px] sm:w-[390px] md:w-[480px] lg:w-[620px] aspect-square self-center md:self-end z-10 -mt-12 md:mt-0 md:-ml-20 lg:-ml-28 md:translate-y-4">
             <Image
               src="/images/Custom Digital Invitations2.png"
@@ -89,18 +54,16 @@ export default function LandingPage() {
               className="object-contain object-bottom"
             />
           </div>
-
         </div>
       </section>
 
       {/* =========================================================
-          BAGIAN 2: KATALOG TEMA (DENGAN BACKGROUND FOTO MAWAR)
+          BAGIAN 2: KATALOG TEMA
       ========================================================= */}
       <section
         id="katalog"
         className="relative w-full min-h-screen flex justify-center py-16 px-6"
       >
-        {/* Background Foto Bunga Mawar (Khusus untuk bagian ini ke bawah) */}
         <div className="absolute inset-0 -z-10">
           <Image
             src="/images/Marcapágina Flores Acuarela Rosa 2x6.jpg"
@@ -108,14 +71,10 @@ export default function LandingPage() {
             fill
             className="object-cover object-center"
           />
-          {/* Overlay tipis agar teks & tombol tetap terbaca jelas */}
           <div className="absolute inset-0 bg-white/45" />
         </div>
 
-        {/* Container Katalog Mobile-First (Menyatu tanpa kotak/border) */}
         <div className="w-full max-w-md flex flex-col items-center">
-          
-          {/* Judul Section Katalog */}
           <div className="text-center mb-12">
             <div className="w-12 h-[1px] bg-stone-500 mx-auto my-3" />
             <h1 className="text-xs text-stone-700 tracking-[0.2em] uppercase">
@@ -123,7 +82,6 @@ export default function LandingPage() {
             </h1>
           </div>
 
-          {/* Daftar Tema */}
           <div className="w-full space-y-12">
             {THEMES.map((theme) => (
               <div
@@ -132,13 +90,6 @@ export default function LandingPage() {
               >
                 {/* Thumbnail Tema */}
                 <div className="relative w-full aspect-[4/5] bg-white/60 backdrop-blur-sm rounded-xl mb-4 overflow-hidden">
-                  {/* Hapus komentar <Image> di bawah jika file gambar tema sudah siap */}
-                  {/* <Image
-                    src={theme.previewImage}
-                    alt={theme.title}
-                    fill
-                    className="object-cover"
-                  /> */}
                   <div className="w-full h-full flex items-center justify-center text-stone-500 text-xs tracking-wider uppercase">
                     {theme.title} Preview
                   </div>
@@ -149,14 +100,24 @@ export default function LandingPage() {
                   {theme.available ? theme.title : 'tidak tersedia sementara'}
                 </h3>
 
-                {/* Tombol Review */}
+                {/* Tombol Review & Pesan */}
                 {theme.available ? (
-                  <a
-                    href={theme.demoUrl}
-                    className="w-full py-2.5 px-4 bg-stone-900 text-white text-xs font-medium tracking-[0.25em] uppercase rounded-lg hover:bg-stone-800 transition"
-                  >
-                    Review
-                  </a>
+                  <div className="w-full grid grid-cols-2 gap-2.5">
+                    <Link
+                      href={`/preview/${theme.slug}?to=Nama+Tamu`}
+                      className="py-2.5 px-4 bg-white/80 backdrop-blur-sm text-stone-900 text-xs font-medium tracking-[0.2em] uppercase rounded-lg hover:bg-white transition"
+                    >
+                      Review
+                    </Link>
+                    <a
+                      href={getOrderWhatsAppUrl(theme.title)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="py-2.5 px-4 bg-stone-900 text-white text-xs font-medium tracking-[0.2em] uppercase rounded-lg hover:bg-stone-800 transition"
+                    >
+                      Pesan
+                    </a>
+                  </div>
                 ) : (
                   <button
                     disabled
@@ -169,10 +130,10 @@ export default function LandingPage() {
             ))}
           </div>
 
-          {/* Footer CTA (Kontak & Shopee) */}
+          {/* Footer CTA */}
           <footer className="w-full mt-16 pt-6 flex flex-col gap-3">
             <a
-              href="https://wa.me/6282334354865"
+              href={`https://wa.me/${WHATSAPP_NUMBER}`}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full py-3 bg-stone-900 text-white text-center text-xs font-medium tracking-[0.25em] uppercase rounded-lg hover:bg-stone-800 transition"
@@ -188,10 +149,8 @@ export default function LandingPage() {
               SHOPEE
             </a>
           </footer>
-
         </div>
       </section>
-
     </main>
   );
 }
