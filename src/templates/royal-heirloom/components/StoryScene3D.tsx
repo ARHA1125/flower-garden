@@ -28,17 +28,108 @@ interface StationWaypoint {
 
 const STATION_WAYPOINTS: Record<StoryStationKey, StationWaypoint> = {
   opening: { camPos: [0, 0.2, 6.2], lookAt: [0, 0, 0] },
-  verse: { camPos: [-0.8, -6.4, 5.8], lookAt: [0, -6.5, 0] },
-  couple: { camPos: [0.4, -13.0, 6.4], lookAt: [0, -13.0, 0] },
+  verse: { camPos: [-0.65, -6.4, 5.8], lookAt: [0, -6.5, 0] },
+  couple: { camPos: [0.35, -13.0, 6.4], lookAt: [0, -13.0, 0] },
   events: { camPos: [0, -19.2, 6.8], lookAt: [0, -19.5, -2.4] },
-  countdown: { camPos: [-0.5, -26.0, 6.2], lookAt: [0, -26.0, 0] },
-  gallery: { camPos: [0.6, -32.2, 7.0], lookAt: [0, -32.5, 0] },
-  gift: { camPos: [-0.4, -33.2, 7.2], lookAt: [0, -33.0, 0] },
+  countdown: { camPos: [-0.45, -26.0, 6.2], lookAt: [0, -26.0, 0] },
+  gallery: { camPos: [0.5, -32.2, 7.0], lookAt: [0, -32.5, 0] },
+  gift: { camPos: [-0.35, -33.2, 7.2], lookAt: [0, -33.0, 0] },
   rsvp: { camPos: [0.2, -34.0, 7.4], lookAt: [0, -33.6, 0] },
   guestbook: { camPos: [0, -34.6, 7.6], lookAt: [0, -34.2, 0] },
 };
 
 const CULL_DISTANCE = 11.5;
+
+function clamp01(v: number): number {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function smoothstep01(t: number): number {
+  const x = clamp01(t);
+  return x * x * (3 - 2 * x);
+}
+
+function computeResponsiveFov(aspect: number): number {
+  if (aspect < 0.85) {
+    return Math.min(64, 46 + (0.85 - aspect) * 38);
+  }
+  return 46;
+}
+
+/**
+ * Computes a continuous 0..1 progress through a chapter's actual DOM span
+ * from smoothScroll so 3D station animations never snap when crossing boundaries.
+ */
+function getStationLocalProgress(
+  id: StoryStationKey,
+  smoothP: number,
+  fallback = 0
+): number {
+  const anchors = storyScrollState.chapterAnchors;
+  for (let i = 0; i < anchors.length; i++) {
+    const a = anchors[i];
+    if (a.id === id) {
+      return clamp01((smoothP - a.startP) / Math.max(0.001, a.endP - a.startP));
+    }
+  }
+  return fallback;
+}
+
+/**
+ * Evaluates a smooth cubic-eased camera pose anchored directly to each chapter's
+ * real measured DOM position — zero chapter-boundary jumps, exact 3D framing.
+ */
+function sampleAnchoredPose(
+  p: number,
+  outPos: THREE.Vector3,
+  outLook: THREE.Vector3
+): void {
+  const anchors = storyScrollState.chapterAnchors;
+  if (anchors.length === 0) {
+    const wp = STATION_WAYPOINTS.opening;
+    outPos.set(wp.camPos[0], wp.camPos[1], wp.camPos[2]);
+    outLook.set(wp.lookAt[0], wp.lookAt[1], wp.lookAt[2]);
+    return;
+  }
+
+  if (p <= anchors[0].anchorP) {
+    const wp = STATION_WAYPOINTS[anchors[0].id] ?? STATION_WAYPOINTS.opening;
+    outPos.set(wp.camPos[0], wp.camPos[1], wp.camPos[2]);
+    outLook.set(wp.lookAt[0], wp.lookAt[1], wp.lookAt[2]);
+    return;
+  }
+
+  const last = anchors[anchors.length - 1];
+  if (p >= last.anchorP) {
+    const wp = STATION_WAYPOINTS[last.id] ?? STATION_WAYPOINTS.gallery;
+    outPos.set(wp.camPos[0], wp.camPos[1], wp.camPos[2]);
+    outLook.set(wp.lookAt[0], wp.lookAt[1], wp.lookAt[2]);
+    return;
+  }
+
+  for (let i = 0; i < anchors.length - 1; i++) {
+    const a = anchors[i];
+    const b = anchors[i + 1];
+    if (p >= a.anchorP && p <= b.anchorP) {
+      const span = Math.max(0.0001, b.anchorP - a.anchorP);
+      const t = smoothstep01((p - a.anchorP) / span);
+      const wpA = STATION_WAYPOINTS[a.id] ?? STATION_WAYPOINTS.opening;
+      const wpB = STATION_WAYPOINTS[b.id] ?? STATION_WAYPOINTS.opening;
+
+      outPos.set(
+        THREE.MathUtils.lerp(wpA.camPos[0], wpB.camPos[0], t),
+        THREE.MathUtils.lerp(wpA.camPos[1], wpB.camPos[1], t),
+        THREE.MathUtils.lerp(wpA.camPos[2], wpB.camPos[2], t)
+      );
+      outLook.set(
+        THREE.MathUtils.lerp(wpA.lookAt[0], wpB.lookAt[0], t),
+        THREE.MathUtils.lerp(wpA.lookAt[1], wpB.lookAt[1], t),
+        THREE.MathUtils.lerp(wpA.lookAt[2], wpB.lookAt[2], t)
+      );
+      return;
+    }
+  }
+}
 
 let cachedWebglSupport: boolean | null = null;
 
@@ -82,6 +173,16 @@ function palettesEqual(a: LiveThemePalette, b: LiveThemePalette): boolean {
   );
 }
 
+function syncCameraFov(camera: THREE.Camera, width: number, height: number) {
+  if (!(camera instanceof THREE.PerspectiveCamera)) return;
+  const aspect = Math.max(1, width) / Math.max(1, height);
+  const nextFov = computeResponsiveFov(aspect);
+  if (Math.abs(camera.fov - nextFov) > 0.01) {
+    camera.fov = nextFov;
+    camera.updateProjectionMatrix();
+  }
+}
+
 function applyCameraPose(
   camera: THREE.Camera,
   pos: THREE.Vector3,
@@ -97,51 +198,89 @@ function applyCameraPose(
   }
 }
 
-function CameraChoreography({ isOpen }: { isOpen: boolean }) {
+function CameraChoreography({
+  isOpen,
+  calmMotion,
+  isMobile,
+}: {
+  isOpen: boolean;
+  calmMotion: boolean;
+  isMobile: boolean;
+}) {
+  const smoothScroll = useRef(0);
+  const pointerTarget = useRef({ x: 0, y: 0 });
+  const smoothPointer = useRef({ x: 0, y: 0 });
+  const sampledPos = useRef(new THREE.Vector3(0, 0.2, 6.2));
+  const sampledLook = useRef(new THREE.Vector3(0, 0, 0));
   const currentPos = useRef(new THREE.Vector3(0, 0.2, 6.2));
   const currentLook = useRef(new THREE.Vector3(0, 0, 0));
-  const targetPos = useRef(new THREE.Vector3(0, 0.2, 6.2));
-  const targetLook = useRef(new THREE.Vector3(0, 0, 0));
+
+  useEffect(() => {
+    if (isMobile) return;
+    const onPointerMove = (event: PointerEvent) => {
+      if (calmMotion || event.pointerType === "touch") return;
+      pointerTarget.current.x =
+        (event.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      pointerTarget.current.y =
+        (event.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onPointerMove);
+  }, [calmMotion, isMobile]);
 
   useFrame((state, rawDelta) => {
-    const delta = Math.min(rawDelta, 0.05);
-    const smooth = 1 - Math.exp(-delta * 4.2);
+    const dt = Math.min(rawDelta, 0.05);
+    const lerpSpeed = calmMotion ? 10 : isMobile ? 8.5 : 6.0;
+    const targetScroll = isOpen ? storyScrollState.globalProgress : 0;
+    smoothScroll.current +=
+      (targetScroll - smoothScroll.current) * Math.min(1, dt * lerpSpeed);
+    storyScrollState.smoothProgress = smoothScroll.current;
 
+    const targetPX = calmMotion || isMobile ? 0 : pointerTarget.current.x;
+    const targetPY = calmMotion || isMobile ? 0 : pointerTarget.current.y;
+    smoothPointer.current.x +=
+      (targetPX - smoothPointer.current.x) * Math.min(1, dt * 3.5);
+    smoothPointer.current.y +=
+      (targetPY - smoothPointer.current.y) * Math.min(1, dt * 3.5);
+
+    const p = smoothScroll.current;
     if (!isOpen) {
-      targetPos.current.set(0, 0.2, 6.2);
-      targetLook.current.set(0, 0, 0);
+      sampledPos.current.set(0, 0.2, 6.2);
+      sampledLook.current.set(0, 0, 0);
     } else {
-      const waypoint =
-        STATION_WAYPOINTS[storyScrollState.activeId] ?? STATION_WAYPOINTS.opening;
-      const progressDrift = (storyScrollState.chapterProgress - 0.5) * 1.1;
-      const parallaxX = Math.sin(storyScrollState.globalProgress * Math.PI * 3) * 0.55;
-
-      targetPos.current.set(
-        waypoint.camPos[0] + (storyScrollState.reducedMotion ? 0 : parallaxX),
-        waypoint.camPos[1] - (storyScrollState.reducedMotion ? 0 : progressDrift),
-        waypoint.camPos[2]
-      );
-      targetLook.current.set(
-        waypoint.lookAt[0],
-        waypoint.lookAt[1] - (storyScrollState.reducedMotion ? 0 : progressDrift * 0.5),
-        waypoint.lookAt[2]
-      );
+      sampleAnchoredPose(p, sampledPos.current, sampledLook.current);
     }
 
-    currentPos.current.lerp(targetPos.current, smooth);
-    currentLook.current.lerp(targetLook.current, smooth);
+    const driftX = calmMotion
+      ? 0
+      : Math.sin(p * Math.PI * 3) * (isMobile ? 0.14 : 0.28);
+    const xScale = isMobile ? 0.55 : 1;
+    const zBoost = isMobile ? 0.85 : 0;
 
-    const bank = isOpen
-      ? THREE.MathUtils.clamp(storyScrollState.velocity * 0.0012, -0.032, 0.032)
-      : 0;
+    currentPos.current.set(
+      sampledPos.current.x * xScale + driftX + smoothPointer.current.x * 0.42,
+      sampledPos.current.y - smoothPointer.current.y * 0.24,
+      sampledPos.current.z + zBoost
+    );
+    currentLook.current.set(
+      sampledLook.current.x + smoothPointer.current.x * 0.14,
+      sampledLook.current.y,
+      sampledLook.current.z
+    );
 
+    const bank =
+      isOpen && !calmMotion && !isMobile
+        ? THREE.MathUtils.clamp(storyScrollState.velocity * 0.001, -0.028, 0.028)
+        : 0;
+
+    syncCameraFov(state.camera, state.size.width, state.size.height);
     applyCameraPose(
       state.camera,
       currentPos.current,
       currentLook.current,
       bank,
-      smooth,
-      !storyScrollState.reducedMotion
+      Math.min(1, dt * 5.5),
+      !calmMotion && !isMobile
     );
   });
 
@@ -152,10 +291,12 @@ function OpeningRingsStation({
   materials,
   isMobile,
   isOpen,
+  calmMotion,
 }: {
   materials: HeirloomMaterialSet;
   isMobile: boolean;
   isOpen: boolean;
+  calmMotion: boolean;
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const leftRing = useRef<THREE.Group>(null);
@@ -168,19 +309,19 @@ function OpeningRingsStation({
     if (!isNear) return;
 
     const delta = Math.min(rawDelta, 0.05);
-    const smooth = 1 - Math.exp(-delta * 4.5);
+    const smooth = 1 - Math.exp(-delta * 5);
     const t = state.clock.elapsedTime;
-    const isOpening = storyScrollState.activeId === "opening";
-    const spread = isOpening ? storyScrollState.chapterProgress * 0.85 : 1.05;
+    const p = storyScrollState.smoothProgress;
+    const xScale = isMobile ? 0.65 : 1;
+    const spread = getStationLocalProgress("opening", p, 0) * (isMobile ? 0.55 : 0.95);
 
-    if (!storyScrollState.reducedMotion) {
-      groupRef.current.rotation.y =
-        Math.sin(t * 0.24) * 0.3 + storyScrollState.globalProgress * 1.4;
+    if (!calmMotion) {
+      groupRef.current.rotation.y = Math.sin(t * 0.24) * 0.3 + p * 1.4;
     }
     if (leftRing.current) {
       leftRing.current.position.x = THREE.MathUtils.lerp(
         leftRing.current.position.x,
-        -0.68 - spread * 0.65,
+        (-0.68 - spread * 0.65) * xScale,
         smooth
       );
       leftRing.current.position.y = THREE.MathUtils.lerp(
@@ -188,14 +329,14 @@ function OpeningRingsStation({
         0.16,
         smooth
       );
-      if (!storyScrollState.reducedMotion) {
+      if (!calmMotion) {
         leftRing.current.rotation.x = 0.52 + Math.sin(t * 0.4) * 0.14;
       }
     }
     if (rightRing.current) {
       rightRing.current.position.x = THREE.MathUtils.lerp(
         rightRing.current.position.x,
-        0.68 + spread * 0.65,
+        (0.68 + spread * 0.65) * xScale,
         smooth
       );
       rightRing.current.position.y = THREE.MathUtils.lerp(
@@ -203,7 +344,7 @@ function OpeningRingsStation({
         -0.16,
         smooth
       );
-      if (!storyScrollState.reducedMotion) {
+      if (!calmMotion) {
         rightRing.current.rotation.x = -0.42 + Math.cos(t * 0.36) * 0.14;
       }
     }
@@ -242,9 +383,11 @@ function OpeningRingsStation({
 function VerseLanternStation({
   materials,
   isMobile,
+  calmMotion,
 }: {
   materials: HeirloomMaterialSet;
   isMobile: boolean;
+  calmMotion: boolean;
 }) {
   const rootRef = useRef<THREE.Group>(null);
   const lanternGroupRef = useRef<THREE.Group>(null);
@@ -254,13 +397,11 @@ function VerseLanternStation({
     if (!rootRef.current) return;
     const isNear = Math.abs(state.camera.position.y - -6.5) < CULL_DISTANCE;
     rootRef.current.visible = isNear;
-    if (!isNear || storyScrollState.reducedMotion) return;
+    if (!isNear || calmMotion) return;
 
     const t = state.clock.elapsedTime;
-    const scrollBoost =
-      storyScrollState.activeId === "verse"
-        ? storyScrollState.chapterProgress * Math.PI * 0.65
-        : 0;
+    const localP = getStationLocalProgress("verse", storyScrollState.smoothProgress);
+    const scrollBoost = localP * Math.PI * 0.75;
 
     if (lanternGroupRef.current) {
       lanternGroupRef.current.rotation.y = t * 0.16 + scrollBoost;
@@ -277,7 +418,7 @@ function VerseLanternStation({
         <SculptedLantern3D
           materials={materials}
           isMobile={isMobile}
-          reducedMotion={storyScrollState.reducedMotion}
+          reducedMotion={calmMotion}
         />
       </group>
 
@@ -291,9 +432,11 @@ function VerseLanternStation({
 function CoupleConvergenceStation({
   materials,
   isMobile,
+  calmMotion,
 }: {
   materials: HeirloomMaterialSet;
   isMobile: boolean;
+  calmMotion: boolean;
 }) {
   const rootRef = useRef<THREE.Group>(null);
   const leftOrbit = useRef<THREE.Group>(null);
@@ -307,10 +450,15 @@ function CoupleConvergenceStation({
 
     const delta = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
-    const isCouple = storyScrollState.activeId === "couple";
-    const converge = isCouple ? storyScrollState.chapterProgress : 0.5;
-    const targetOffset = THREE.MathUtils.lerp(2.45, 0.92, converge);
-    const smooth = 1 - Math.exp(-delta * 4.5);
+    const converge = smoothstep01(
+      getStationLocalProgress("couple", storyScrollState.smoothProgress, 0.5)
+    );
+    const targetOffset = THREE.MathUtils.lerp(
+      isMobile ? 1.55 : 2.45,
+      isMobile ? 0.68 : 0.92,
+      converge
+    );
+    const smooth = 1 - Math.exp(-delta * 5);
 
     if (leftOrbit.current) {
       leftOrbit.current.position.x = THREE.MathUtils.lerp(
@@ -318,7 +466,7 @@ function CoupleConvergenceStation({
         -targetOffset,
         smooth
       );
-      if (!storyScrollState.reducedMotion) {
+      if (!calmMotion) {
         leftOrbit.current.rotation.y = 0.4 + Math.sin(t * 0.3) * 0.25;
       }
     }
@@ -328,7 +476,7 @@ function CoupleConvergenceStation({
         targetOffset,
         smooth
       );
-      if (!storyScrollState.reducedMotion) {
+      if (!calmMotion) {
         rightOrbit.current.rotation.y = -0.4 - Math.sin(t * 0.3) * 0.25;
       }
     }
@@ -354,22 +502,28 @@ function CoupleConvergenceStation({
   );
 }
 
-function PavilionArchStation({ materials }: { materials: HeirloomMaterialSet }) {
+function PavilionArchStation({
+  materials,
+  calmMotion,
+}: {
+  materials: HeirloomMaterialSet;
+  calmMotion: boolean;
+}) {
   const archesRef = useRef<THREE.Group>(null);
 
   useFrame((state, rawDelta) => {
     if (!archesRef.current) return;
     const isNear = Math.abs(state.camera.position.y - -19.5) < CULL_DISTANCE;
     archesRef.current.visible = isNear;
-    if (!isNear || storyScrollState.reducedMotion) return;
+    if (!isNear || calmMotion) return;
 
     const delta = Math.min(rawDelta, 0.05);
-    const isEvents = storyScrollState.activeId === "events";
-    const forwardShift = isEvents ? storyScrollState.chapterProgress * 2.1 : 0;
+    const forwardShift =
+      getStationLocalProgress("events", storyScrollState.smoothProgress) * 2.1;
     archesRef.current.position.z = THREE.MathUtils.lerp(
       archesRef.current.position.z,
       -1.3 + forwardShift,
-      1 - Math.exp(-delta * 4)
+      1 - Math.exp(-delta * 4.5)
     );
   });
 
@@ -393,9 +547,11 @@ function PavilionArchStation({ materials }: { materials: HeirloomMaterialSet }) 
 function AstrolabeStation({
   materials,
   isMobile,
+  calmMotion,
 }: {
   materials: HeirloomMaterialSet;
   isMobile: boolean;
+  calmMotion: boolean;
 }) {
   const rootRef = useRef<THREE.Group>(null);
   const watchRef = useRef<THREE.Group>(null);
@@ -404,13 +560,15 @@ function AstrolabeStation({
     if (!rootRef.current) return;
     const isNear = Math.abs(state.camera.position.y - -26.0) < CULL_DISTANCE;
     rootRef.current.visible = isNear;
-    if (!isNear || !watchRef.current || storyScrollState.reducedMotion) return;
+    if (!isNear || !watchRef.current || calmMotion) return;
 
     const t = state.clock.elapsedTime;
-    const boost =
-      storyScrollState.activeId === "countdown"
-        ? (storyScrollState.chapterProgress - 0.5) * 0.7
-        : 0;
+    const localP = getStationLocalProgress(
+      "countdown",
+      storyScrollState.smoothProgress,
+      0.5
+    );
+    const boost = (localP - 0.5) * 0.75;
 
     watchRef.current.rotation.y = Math.sin(t * 0.28) * 0.34 + boost;
     watchRef.current.rotation.x = 0.18 + Math.cos(t * 0.22) * 0.08;
@@ -423,7 +581,7 @@ function AstrolabeStation({
         <SculptedTimepiece3D
           materials={materials}
           isMobile={isMobile}
-          reducedMotion={storyScrollState.reducedMotion}
+          reducedMotion={calmMotion}
         />
       </group>
     </group>
@@ -433,9 +591,11 @@ function AstrolabeStation({
 function GalleryFramesStation({
   materials,
   isMobile,
+  calmMotion,
 }: {
   materials: HeirloomMaterialSet;
   isMobile: boolean;
+  calmMotion: boolean;
 }) {
   const groupRef = useRef<THREE.Group>(null);
 
@@ -443,19 +603,21 @@ function GalleryFramesStation({
     if (!groupRef.current) return;
     const isNear = Math.abs(state.camera.position.y - -32.8) < CULL_DISTANCE + 2;
     groupRef.current.visible = isNear;
-    if (!isNear || storyScrollState.reducedMotion) return;
+    if (!isNear || calmMotion) return;
 
     const t = state.clock.elapsedTime;
     groupRef.current.rotation.y = Math.sin(t * 0.2) * 0.14;
     groupRef.current.position.y = -32.8 + Math.sin(t * 0.45) * 0.14;
   });
 
+  const envelopeX = isMobile ? 1.45 : 2.4;
+
   return (
-    <group ref={groupRef} position={[0, -32.8, -1.6]} scale={isMobile ? 0.75 : 1}>
-      <group position={[-2.4, 0.7, -0.4]} rotation={[0.16, 0.42, 0.08]} scale={0.95}>
+    <group ref={groupRef} position={[0, -32.8, -1.6]} scale={isMobile ? 0.72 : 1}>
+      <group position={[-envelopeX, 0.7, -0.4]} rotation={[0.16, 0.42, 0.08]} scale={0.95}>
         <SculptedEnvelope3D materials={materials} />
       </group>
-      <group position={[2.45, -0.55, -0.7]} rotation={[-0.12, -0.44, -0.08]} scale={0.9}>
+      <group position={[envelopeX, -0.55, -0.7]} rotation={[-0.12, -0.44, -0.08]} scale={0.9}>
         <SculptedEnvelope3D materials={materials} />
       </group>
     </group>
@@ -465,9 +627,11 @@ function GalleryFramesStation({
 function CorridorParticles({
   palette,
   isMobile,
+  calmMotion,
 }: {
   palette: LiveThemePalette;
   isMobile: boolean;
+  calmMotion: boolean;
 }) {
   const count = isMobile ? 28 : 56;
   const ref = useRef<THREE.Points>(null);
@@ -499,7 +663,7 @@ function CorridorParticles({
   }, [geometry]);
 
   useFrame((state) => {
-    if (!ref.current || storyScrollState.reducedMotion) return;
+    if (!ref.current || calmMotion) return;
     ref.current.rotation.y = state.clock.elapsedTime * 0.015;
   });
 
@@ -521,34 +685,61 @@ function StoryCorridor({
   isMobile,
   isOpen,
   mountStoryStations,
+  calmMotion,
 }: {
   palette: LiveThemePalette;
   isMobile: boolean;
   isOpen: boolean;
   mountStoryStations: boolean;
+  calmMotion: boolean;
 }) {
   const materials = useHeirloomMaterials(palette);
 
   return (
     <>
-      <CameraChoreography isOpen={isOpen} />
+      <CameraChoreography
+        isOpen={isOpen}
+        calmMotion={calmMotion}
+        isMobile={isMobile}
+      />
       <OpeningRingsStation
         materials={materials}
         isMobile={isMobile}
         isOpen={isOpen}
+        calmMotion={calmMotion}
       />
 
       {mountStoryStations && (
         <>
-          <VerseLanternStation materials={materials} isMobile={isMobile} />
-          <CoupleConvergenceStation materials={materials} isMobile={isMobile} />
-          <PavilionArchStation materials={materials} />
-          <AstrolabeStation materials={materials} isMobile={isMobile} />
-          <GalleryFramesStation materials={materials} isMobile={isMobile} />
+          <VerseLanternStation
+            materials={materials}
+            isMobile={isMobile}
+            calmMotion={calmMotion}
+          />
+          <CoupleConvergenceStation
+            materials={materials}
+            isMobile={isMobile}
+            calmMotion={calmMotion}
+          />
+          <PavilionArchStation materials={materials} calmMotion={calmMotion} />
+          <AstrolabeStation
+            materials={materials}
+            isMobile={isMobile}
+            calmMotion={calmMotion}
+          />
+          <GalleryFramesStation
+            materials={materials}
+            isMobile={isMobile}
+            calmMotion={calmMotion}
+          />
         </>
       )}
 
-      <CorridorParticles palette={palette} isMobile={isMobile} />
+      <CorridorParticles
+        palette={palette}
+        isMobile={isMobile}
+        calmMotion={calmMotion}
+      />
     </>
   );
 }
@@ -559,6 +750,7 @@ interface StoryScene3DProps {
   coverVisible?: boolean;
   mountStoryStations?: boolean;
   animateLoop?: boolean;
+  calmMotion?: boolean;
 }
 
 export default function StoryScene3D({
@@ -567,6 +759,7 @@ export default function StoryScene3D({
   coverVisible = false,
   mountStoryStations = true,
   animateLoop = true,
+  calmMotion = false,
 }: StoryScene3DProps) {
   const webglReady = useSyncExternalStore(
     subscribeNoop,
@@ -613,7 +806,7 @@ export default function StoryScene3D({
       <Canvas
         frameloop={frameloopMode}
         camera={{ position: [0, 0.2, 6.2], fov: 46, near: 0.1, far: 45 }}
-        dpr={1}
+        dpr={isMobile ? 1 : [1, 1.5]}
         gl={{
           antialias: !isMobile,
           alpha: true,
@@ -629,6 +822,7 @@ export default function StoryScene3D({
           isMobile={isMobile}
           isOpen={isOpen}
           mountStoryStations={mountStoryStations}
+          calmMotion={calmMotion}
         />
       </Canvas>
     </div>

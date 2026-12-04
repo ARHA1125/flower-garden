@@ -49,7 +49,7 @@ export default function CountdownSection({
     <section
       id="chapter-countdown"
       data-chapter-id="countdown"
-      className="chapter-surface surface-dark story-perspective relative flex min-h-[86dvh] items-center overflow-x-clip px-5 py-24 sm:px-8 sm:py-32 lg:px-16"
+      className="chapter-surface surface-dark relative flex min-h-[76dvh] items-center overflow-x-clip px-4 py-16 sm:min-h-[86dvh] sm:px-8 sm:py-28 lg:px-16 lg:py-32"
       style={{
         background:
           "radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--primary-light) 16%, transparent) 0%, transparent 62%), linear-gradient(180deg, color-mix(in srgb, var(--cover-bg) 84%, transparent) 0%, color-mix(in srgb, var(--cover-bg-mid) 78%, transparent) 50%, color-mix(in srgb, var(--cover-bg) 86%, transparent) 100%)",
@@ -60,7 +60,8 @@ export default function CountdownSection({
         src={`${TEMPLATE_ASSET_BASE}/TsUCv.svg`}
         alt=""
         aria-hidden="true"
-        data-compass-spin
+        data-motion="compass-spin"
+        data-motion-centered="true"
         width={280}
         height={280}
         loading="lazy"
@@ -77,7 +78,7 @@ export default function CountdownSection({
         />
 
         <div
-          data-timepiece-zoom
+          data-motion="timepiece-zoom"
           className="mt-12 grid grid-cols-2 rounded-2xl sm:mt-16 sm:grid-cols-4"
           style={{
             backgroundColor:
@@ -89,7 +90,8 @@ export default function CountdownSection({
           {units.map((unit, idx) => (
             <div
               key={unit.label}
-              data-stagger-item
+              data-reveal="card"
+              data-reveal-delay={String(idx * 80)}
               className={`px-4 py-8 sm:py-11 ${
                 idx > 0 ? "sm:border-l" : ""
               } ${idx % 2 === 1 ? "border-l" : ""} ${
@@ -131,7 +133,8 @@ export default function CountdownSection({
         />
 
         <p
-          data-stagger-item
+          data-reveal="fade"
+          data-reveal-delay="200"
           className="font-body mt-5 text-sm italic sm:text-base"
           style={{ color: "var(--cover-ink-muted)" }}
         >

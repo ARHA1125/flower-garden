@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="120" viewBox="0 0 120 120">
+  <title>doodle-vinyl</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <circle id="VinylDiscOuter" cx="60" cy="60" r="52" fill="#1f242d" stroke="#1f242d" stroke-width="2" stroke-miterlimit="10"/>
+    <path id="VinylGrooveGlints" d="M26 40 C33.235 28.283 46.242 21.396 60 22 M94 80 C86.765 91.717 73.758 98.604 60 98 M34 44 C39.611 35.096 49.478 29.783 60 30 M86 76 C80.389 84.904 70.522 90.217 60 90" fill="none" stroke="#dce7f5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+    <circle id="VinylCenterLabel" cx="60" cy="60" r="21" fill="#f6e5b2" stroke="#fdfbf7" stroke-width="1.8" stroke-miterlimit="10"/>
+    <path id="LabelHeart" d="M60 47 C60 44 56 42 54.5 44.5 C53 47 57 50.5 60 53 C63 50.5 67 47 65.5 44.5 C64 42 60 44 60 47 Z" fill="#d67b73" stroke="#1f242d" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle id="SpindleHole" cx="60" cy="62.5" r="4.5" fill="#fdfbf7" stroke="#1f242d" stroke-width="1.5" stroke-miterlimit="10"/>
+  </g>
+</svg>

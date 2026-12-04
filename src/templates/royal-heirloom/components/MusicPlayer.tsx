@@ -394,7 +394,7 @@ export default function MusicPlayer({
           type="button"
           onClick={toggleMusic}
           title={title}
-          className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full shadow-md transition-transform duration-150 hover:scale-105 active:scale-95 sm:right-6 sm:h-12 sm:w-12 ${
+          className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 z-40 flex h-11 w-11 items-center justify-center rounded-full shadow-md transition-transform duration-150 hover:scale-105 active:scale-95 sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:right-6 sm:h-12 sm:w-12 ${
             isPlaying ? "music-pulse" : ""
           }`}
           style={{

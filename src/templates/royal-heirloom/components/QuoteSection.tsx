@@ -21,7 +21,7 @@ export default function QuoteSection({
     <section
       id="chapter-verse"
       data-chapter-id="verse"
-      className="chapter-surface surface-dark story-perspective relative flex min-h-[92dvh] items-center overflow-x-clip px-5 py-24 sm:px-8 sm:py-32"
+      className="chapter-surface surface-dark relative flex min-h-[78dvh] items-center overflow-x-clip px-4 py-16 sm:min-h-[92dvh] sm:px-8 sm:py-28 lg:py-32"
       style={{
         background:
           "radial-gradient(ellipse 75% 58% at 50% 42%, color-mix(in srgb, var(--primary-light) 18%, transparent), transparent 72%), linear-gradient(180deg, color-mix(in srgb, var(--cover-bg) 82%, transparent) 0%, color-mix(in srgb, var(--cover-bg-mid) 76%, transparent) 50%, color-mix(in srgb, var(--cover-bg) 86%, transparent) 100%)",
@@ -32,7 +32,8 @@ export default function QuoteSection({
         src={`${TEMPLATE_ASSET_BASE}/zWi0a.svg`}
         alt=""
         aria-hidden="true"
-        data-arch-expand
+        data-motion="arch-expand"
+        data-motion-centered="true"
         width={240}
         height={296}
         loading="lazy"
@@ -52,7 +53,9 @@ export default function QuoteSection({
 
       <span
         aria-hidden="true"
+        data-motion="depth"
         data-depth="-28"
+        data-motion-centered="true"
         className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none font-display font-bold tabular-nums opacity-[0.07]"
         style={{
           fontSize: "clamp(10rem, 28vw, 22rem)",
@@ -89,6 +92,7 @@ export default function QuoteSection({
             return (
               <figure
                 key={index}
+                data-motion="depth"
                 data-depth="12"
                 className="rounded-2xl px-6 py-9 sm:px-12 sm:py-12"
                 style={{
@@ -113,7 +117,11 @@ export default function QuoteSection({
                   ))}
                 </blockquote>
 
-                <figcaption className="mt-8 flex items-center justify-center gap-3">
+                <figcaption
+                  data-reveal="fade"
+                  data-reveal-delay="120"
+                  className="mt-8 flex items-center justify-center gap-3"
+                >
                   <span
                     aria-hidden="true"
                     className="h-px w-8"

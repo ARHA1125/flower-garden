@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="180" height="44" viewBox="0 0 180 44">
+  <title>polaroid-washi-tape</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <polygon id="TapeBasePeriwinkle" points="8,6 172,6 176,13 171,20 177,28 172,37 8,37 4,30 9,22 4,14" fill="#dce7f5" stroke="#8baad4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+    <path id="TapeDiagonalStripes" d="M16 7 L6 36 M34 7 L24 36 M52 7 L42 36 M70 7 L60 36 M88 7 L78 36 M106 7 L96 36 M124 7 L114 36 M142 7 L132 36 M160 7 L150 36" fill="none" stroke="#8baad4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+    <line id="TapeCenterStitch" x1="12" y1="22" x2="168" y2="22" fill="none" stroke="#fdfbf7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" opacity="0.65"/>
+  </g>
+</svg>

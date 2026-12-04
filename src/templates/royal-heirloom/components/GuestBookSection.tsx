@@ -114,7 +114,7 @@ export default function GuestBookSection({
     <section
       id="chapter-guestbook"
       data-chapter-id="guestbook"
-      className="chapter-surface story-perspective relative overflow-x-clip px-5 py-20 sm:px-8 sm:py-28 lg:px-16"
+      className="chapter-surface relative overflow-x-clip px-4 py-16 sm:px-8 sm:py-24 lg:px-16 lg:py-28"
       style={{
         backgroundColor: "color-mix(in srgb, var(--bg-alt) 86%, transparent)",
       }}
@@ -128,7 +128,8 @@ export default function GuestBookSection({
         />
 
         <form
-          data-stagger-item
+          data-reveal="card"
+          data-reveal-delay="100"
           onSubmit={handleSubmit}
           className="mt-10 rounded-2xl p-6 sm:mt-12 sm:p-8"
           style={{

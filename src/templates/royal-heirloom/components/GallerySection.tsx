@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { X, ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import ChapterFolio from "./ChapterFolio";
 import { TEMPLATE_ASSET_BASE } from "@/templates/royal-heirloom/config/wedding";
@@ -113,6 +112,21 @@ export default function GallerySection({
 }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxImgFailed, setLightboxImgFailed] = useState(false);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  const scrollAlbum = useCallback((direction: -1 | 1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const isScrollableX = el.scrollWidth > el.clientWidth + 4 && getComputedStyle(el).overflowX !== "clip";
+    if (isScrollableX) {
+      el.scrollBy({ left: direction * 340, behavior: "smooth" });
+      return;
+    }
+    window.scrollBy({
+      top: direction * Math.round(window.innerHeight * 0.42),
+      behavior: "smooth",
+    });
+  }, []);
 
   const openLightbox = (index: number) => {
     setLightboxImgFailed(false);
@@ -157,162 +171,192 @@ export default function GallerySection({
         id="chapter-gallery"
         data-chapter-id="gallery"
         data-horizontal-gallery
-        className="chapter-surface relative flex min-h-[90dvh] flex-col justify-center overflow-hidden px-5 py-20 sm:px-8 sm:py-24 lg:px-16"
-        style={{
-          backgroundColor: "color-mix(in srgb, var(--bg-alt) 88%, transparent)",
-        }}
+        className="chapter-surface relative md:h-[220vh]"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`${TEMPLATE_ASSET_BASE}/r3Fok.webp`}
-          alt=""
-          aria-hidden="true"
-          width={1480}
-          height={840}
-          loading="lazy"
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover opacity-[0.16]"
-        />
-
-        <div className="relative z-10 mx-auto w-full max-w-6xl">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <ChapterFolio
-              number={chapterNumber}
-              label="Rekam Jejak"
-              heading="Moment Bahagia"
-              align="left"
-            />
-            <p
-              className="font-body text-xs font-medium tracking-wide sm:text-sm"
-              style={{ color: "var(--accent-ink)" }}
-            >
-              Geser atau gulir untuk membuka lembar album
-            </p>
-          </div>
-
-          <div className="mt-10 overflow-x-auto pb-4 md:mt-12 md:pb-2">
-            <div
-              data-horizontal-track
-              className="flex snap-x snap-mandatory items-center gap-6 will-change-transform md:w-max md:gap-8"
-            >
-              {images.map((image, index) => (
-                <AlbumMatFrame
-                  key={`${image.src}-${index}`}
-                  image={image}
-                  index={index}
-                  total={images.length}
-                  heightClass={heightPattern[index % heightPattern.length]}
-                  onOpen={() => openLightbox(index)}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div
+        <div
+          className="relative flex min-h-[auto] flex-col justify-center overflow-x-clip px-4 py-16 sm:px-8 sm:py-24 md:sticky md:top-0 md:h-[100dvh] lg:px-16"
+          style={{
+            backgroundColor: "color-mix(in srgb, var(--bg-alt) 88%, transparent)",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`${TEMPLATE_ASSET_BASE}/r3Fok.webp`}
+            alt=""
             aria-hidden="true"
-            className="mt-8 hidden h-[2px] w-full overflow-hidden rounded-full md:block"
-            style={{ backgroundColor: "var(--border-hairline)" }}
-          >
+            width={1480}
+            height={840}
+            loading="lazy"
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover opacity-[0.16]"
+          />
+
+          <div className="relative z-10 mx-auto w-full max-w-6xl">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <ChapterFolio
+                number={chapterNumber}
+                label="Rekam Jejak"
+                heading="Moment Bahagia"
+                align="left"
+              />
+              <div className="flex items-center gap-3">
+                <p
+                  className="font-body text-xs font-medium tracking-wide sm:text-sm"
+                  style={{ color: "var(--accent-ink)" }}
+                >
+                  Geser atau gulir untuk membuka lembar album
+                </p>
+                <div className="hidden items-center gap-2 md:flex">
+                  <button
+                    type="button"
+                    onClick={() => scrollAlbum(-1)}
+                    aria-label="Geser album ke kiri"
+                    className="flex h-10 w-10 items-center justify-center rounded-full transition-transform active:scale-95"
+                    style={{
+                      backgroundColor: "var(--surface-elevated)",
+                      color: "var(--ink-strong)",
+                      border: "1px solid var(--border-strong)",
+                    }}
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollAlbum(1)}
+                    aria-label="Geser album ke kanan"
+                    className="flex h-10 w-10 items-center justify-center rounded-full transition-transform active:scale-95"
+                    style={{
+                      backgroundColor: "var(--surface-elevated)",
+                      color: "var(--ink-strong)",
+                      border: "1px solid var(--border-strong)",
+                    }}
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <div
-              data-album-progress
-              className="h-full w-full origin-left scale-x-0"
-              style={{ backgroundColor: "var(--primary-dark)" }}
-            />
+              ref={scrollerRef}
+              data-horizontal-viewport
+              className="-mx-4 mt-8 overflow-x-auto px-4 pb-4 sm:-mx-8 sm:px-8 md:mx-0 md:mt-12 md:overflow-x-clip md:px-0 md:pb-2"
+            >
+              <div
+                data-horizontal-track
+                className="flex snap-x snap-mandatory items-center gap-4 sm:gap-6 md:w-max md:gap-8"
+              >
+                {images.map((image, index) => (
+                  <AlbumMatFrame
+                    key={`${image.src}-${index}`}
+                    image={image}
+                    index={index}
+                    total={images.length}
+                    heightClass={heightPattern[index % heightPattern.length]}
+                    onOpen={() => openLightbox(index)}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="mt-8 hidden h-[2px] w-full overflow-hidden rounded-full md:block"
+              style={{ backgroundColor: "var(--border-hairline)" }}
+            >
+              <div
+                data-album-progress
+                className="h-full w-full origin-left scale-x-0"
+                style={{ backgroundColor: "var(--primary-dark)" }}
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      <AnimatePresence>
-        {lightboxIndex !== null && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Pratinjau foto ${lightboxIndex + 1} dari ${images.length}`}
-            className="surface-dark fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+      {lightboxIndex !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Pratinjau foto ${lightboxIndex + 1} dari ${images.length}`}
+          className="surface-dark fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-4 transition-opacity duration-200"
+          onClick={closeLightbox}
+        >
+          <button
+            type="button"
             onClick={closeLightbox}
+            aria-label="Tutup galeri"
+            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:right-6 sm:top-6"
           >
-            <button
-              type="button"
-              onClick={closeLightbox}
-              aria-label="Tutup galeri"
-              className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:right-6 sm:top-6"
-            >
-              <X className="h-6 w-6" aria-hidden="true" />
-            </button>
+            <X className="h-6 w-6" aria-hidden="true" />
+          </button>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                prevImage();
-              }}
-              aria-label="Foto sebelumnya"
-              className="absolute left-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:left-6"
-            >
-              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
-            </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              prevImage();
+            }}
+            aria-label="Foto sebelumnya"
+            className="absolute left-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:left-6"
+          >
+            <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+          </button>
 
-            <motion.div
-              key={lightboxIndex}
-              className="mx-14 flex max-h-[80vh] max-w-3xl flex-col items-center justify-center"
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.94, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {!lightboxImgFailed && images[lightboxIndex]?.src ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={images[lightboxIndex].src}
-                  alt={images[lightboxIndex].alt}
-                  width={900}
-                  height={900}
-                  onError={() => setLightboxImgFailed(true)}
-                  className="max-h-[70vh] w-auto rounded-xl object-contain"
-                />
-              ) : (
-                <div
-                  className="flex h-72 w-72 flex-col items-center justify-center rounded-xl p-6 text-center sm:h-96 sm:w-96"
-                  style={{
-                    background: "linear-gradient(135deg, var(--bg-alt), var(--bg-dark))",
-                  }}
+          <div
+            key={lightboxIndex}
+            className="flex max-h-[80vh] w-full max-w-3xl flex-col items-center justify-center px-12 sm:px-16"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {!lightboxImgFailed && images[lightboxIndex]?.src ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={images[lightboxIndex].src}
+                alt={images[lightboxIndex].alt}
+                width={900}
+                height={900}
+                onError={() => setLightboxImgFailed(true)}
+                className="max-h-[70vh] w-auto rounded-xl object-contain"
+              />
+            ) : (
+              <div
+                className="flex h-72 w-72 flex-col items-center justify-center rounded-xl p-6 text-center sm:h-96 sm:w-96"
+                style={{
+                  background: "linear-gradient(135deg, var(--bg-alt), var(--bg-dark))",
+                }}
+              >
+                <span
+                  className="font-display text-5xl font-semibold tabular-nums"
+                  style={{ color: "var(--accent-ink)" }}
                 >
-                  <span
-                    className="font-display text-5xl font-semibold tabular-nums"
-                    style={{ color: "var(--accent-ink)" }}
-                  >
-                    {String(lightboxIndex + 1).padStart(2, "0")}
-                  </span>
-                  <p
-                    className="font-body mt-3 text-base"
-                    style={{ color: "var(--ink-strong)" }}
-                  >
-                    {images[lightboxIndex]?.alt}
-                  </p>
-                </div>
-              )}
+                  {String(lightboxIndex + 1).padStart(2, "0")}
+                </span>
+                <p
+                  className="font-body mt-3 text-base"
+                  style={{ color: "var(--ink-strong)" }}
+                >
+                  {images[lightboxIndex]?.alt}
+                </p>
+              </div>
+            )}
 
-              <p className="font-body mt-4 text-sm text-white/90">
-                {images[lightboxIndex]?.alt} ({lightboxIndex + 1} / {images.length})
-              </p>
-            </motion.div>
+            <p className="font-body mt-4 text-sm text-white/90">
+              {images[lightboxIndex]?.alt} ({lightboxIndex + 1} / {images.length})
+            </p>
+          </div>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                nextImage();
-              }}
-              aria-label="Foto berikutnya"
-              className="absolute right-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:right-6"
-            >
-              <ChevronRight className="h-6 w-6" aria-hidden="true" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              nextImage();
+            }}
+            aria-label="Foto berikutnya"
+            className="absolute right-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:right-6"
+          >
+            <ChevronRight className="h-6 w-6" aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </>
   );
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="320" height="32" viewBox="0 0 320 32">
+  <title>copperplate-divider</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <line id="DividerRuleLeft" x1="8" y1="16" x2="126" y2="16" fill="none" stroke="#1a1917" stroke-width="1.1" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="DividerRuleRight" x1="194" y1="16" x2="312" y2="16" fill="none" stroke="#1a1917" stroke-width="1.1" stroke-linecap="round" stroke-miterlimit="10"/>
+    <path id="DividerLeafLeft" d="M126 16 C134 10 143 10 150 16 C143 22 134 22 126 16 Z" fill="none" stroke="#1a1917" stroke-width="1.2" stroke-miterlimit="10"/>
+    <path id="DividerLeafRight" d="M194 16 C186 10 177 10 170 16 C177 22 186 22 194 16 Z" fill="none" stroke="#1a1917" stroke-width="1.2" stroke-miterlimit="10"/>
+    <polygon id="DividerCenterSeal" points="160,6 170,16 160,26 150,16" fill="#b83b28"/>
+    <circle id="DividerCenterDot" cx="160" cy="16" r="2.5" fill="#fbf8f1"/>
+    <line id="EtchTickL1" x1="114" y1="12" x2="118" y2="20" fill="none" stroke="#4a463f" stroke-width="0.8" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="EtchTickL2" x1="108" y1="13" x2="112" y2="19" fill="none" stroke="#4a463f" stroke-width="0.8" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="EtchTickR1" x1="206" y1="12" x2="202" y2="20" fill="none" stroke="#4a463f" stroke-width="0.8" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="EtchTickR2" x1="212" y1="13" x2="208" y2="19" fill="none" stroke="#4a463f" stroke-width="0.8" stroke-linecap="round" stroke-miterlimit="10"/>
+  </g>
+</svg>

@@ -30,8 +30,7 @@ function PersonPortrait({
 
   return (
     <article
-      data-split-left={direction === "left" ? "" : undefined}
-      data-split-right={direction === "right" ? "" : undefined}
+      data-motion={direction === "left" ? "split-left" : "split-right"}
       className={`flex flex-col ${
         direction === "right" ? "md:mt-20" : ""
       }`}
@@ -159,7 +158,7 @@ export default function CoupleSection({
     <section
       id="chapter-couple"
       data-chapter-id="couple"
-      className="chapter-surface story-perspective relative overflow-x-clip px-5 py-24 sm:px-8 sm:py-32 lg:px-16"
+      className="chapter-surface relative overflow-x-clip px-4 py-16 sm:px-8 sm:py-28 lg:px-16 lg:py-32"
       style={{
         background:
           "linear-gradient(90deg, color-mix(in srgb, var(--bg) 86%, transparent) 0%, color-mix(in srgb, var(--bg) 86%, transparent) 50%, color-mix(in srgb, var(--bg-alt) 86%, transparent) 50%, color-mix(in srgb, var(--bg-alt) 86%, transparent) 100%)",
@@ -205,7 +204,8 @@ export default function CoupleSection({
             src={`${TEMPLATE_ASSET_BASE}/HWxjy.svg`}
             alt=""
             aria-hidden="true"
-            data-spine-crest
+            data-motion="spine-crest"
+            data-motion-centered="true"
             width={180}
             height={280}
             loading="lazy"

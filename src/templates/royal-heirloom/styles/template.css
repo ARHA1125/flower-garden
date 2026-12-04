@@ -146,21 +146,67 @@ html:has(.template-royal-heirloom) {
   --direction: left;
 }
 
-.template-royal-heirloom .story-perspective {
-  perspective: 1200px;
-  transform-style: preserve-3d;
-}
-
 .template-royal-heirloom .chapter-surface {
   position: relative;
   z-index: 10;
+}
+
+/* One-shot GPU compositor reveals triggered by IntersectionObserver */
+.template-royal-heirloom [data-reveal] {
+  opacity: 0;
+  transition:
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.template-royal-heirloom [data-reveal="mask"] {
+  transform: translate3d(0, 105%, 0);
+}
+
+.template-royal-heirloom [data-reveal="fade"] {
+  transform: translate3d(0, 12px, 0);
+}
+
+.template-royal-heirloom [data-reveal="card"] {
+  transform: translate3d(0, 26px, 0);
+}
+
+.template-royal-heirloom [data-reveal="bifold"] {
+  transform: perspective(1000px) translate3d(0, 30px, 0) rotateX(-10deg);
+}
+
+.template-royal-heirloom [data-reveal="slip"] {
+  transform: translate3d(0, 38px, 0) rotate(-1deg);
+}
+
+.template-royal-heirloom [data-reveal="slip"][data-reveal-side="right"] {
+  transform: translate3d(0, 38px, 0) rotate(1deg);
+}
+
+@media (max-width: 767px) {
+  .template-royal-heirloom [data-reveal] {
+    transition:
+      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .template-royal-heirloom [data-reveal="bifold"],
+  .template-royal-heirloom [data-reveal="slip"],
+  .template-royal-heirloom [data-reveal="slip"][data-reveal-side="right"] {
+    transform: translate3d(0, 20px, 0);
+  }
+}
+
+.template-royal-heirloom [data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: none;
 }
 
 .template-royal-heirloom .scrub-word {
   display: inline-block;
   color: var(--ink-strong);
   opacity: 0.28;
-  transform: translateY(4px);
+  transform: translate3d(0, 4px, 0);
 }
 
 .template-royal-heirloom .scrub-word-dark {
@@ -213,13 +259,16 @@ html:has(.template-royal-heirloom) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .template-royal-heirloom [data-motion],
+  .template-royal-heirloom [data-reveal],
+  .template-royal-heirloom .scrub-word {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
   .template-royal-heirloom .particle,
   .template-royal-heirloom .music-pulse::before {
     animation: none !important;
-  }
-
-  .template-royal-heirloom .scrub-word {
-    opacity: 1 !important;
-    transform: none !important;
   }
 }

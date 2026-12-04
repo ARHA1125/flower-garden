@@ -8,15 +8,15 @@ import {
   useMemo,
   useSyncExternalStore,
 } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import type { GuestMessage } from "@/templates/royal-heirloom/lib/types";
 import {
   buildStoryChapters,
   storyScrollState,
+  type ChapterScrollAnchor,
   type StoryStationKey,
 } from "@/templates/royal-heirloom/lib/story-scroll";
+import { useScrollChoreography } from "@/templates/royal-heirloom/hooks/useScrollChoreography";
 import Cover from "./Cover";
 import StoryScene3D from "./StoryScene3D";
 import HeroSection from "./HeroSection";
@@ -139,12 +139,18 @@ export default function InvitationExperience({
     getReducedMotionSnapshot,
     () => false
   );
+  const [calmMotionOverride, setCalmMotionOverride] = useState<boolean | null>(
+    null
+  );
+  const calmMotion = calmMotionOverride ?? reducedMotion;
+
   const [activeChapterId, setActiveChapterId] =
     useState<StoryStationKey>("opening");
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const [deepStationsReady, setDeepStationsReady] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const autoPlayRafRef = useRef<number | null>(null);
   const musicControlRef = useRef<MusicPlayerHandle | null>(null);
@@ -178,13 +184,15 @@ export default function InvitationExperience({
     return map;
   }, [chapters]);
 
+  useScrollChoreography(calmMotion, coverExited, stageRef);
+
   useEffect(() => {
-    storyScrollState.reducedMotion = reducedMotion;
-  }, [reducedMotion]);
+    storyScrollState.reducedMotion = calmMotion;
+  }, [calmMotion]);
 
   useEffect(() => {
     if (!coverExited) return;
-    const timer = window.setTimeout(() => setDeepStationsReady(true), 240);
+    const timer = window.setTimeout(() => setDeepStationsReady(true), 180);
     return () => window.clearTimeout(timer);
   }, [coverExited]);
 
@@ -200,473 +208,194 @@ export default function InvitationExperience({
     setCoverPhase("open");
   }, []);
 
+  // Lightweight Lenis desktop-only wheel smoothing (native momentum preserved on touch/mobile)
+  useEffect(() => {
+    const isTouchOrMobile =
+      window.innerWidth < 768 ||
+      window.matchMedia("(pointer: coarse)").matches;
+
+    if (!coverExited || calmMotion || isTouchOrMobile) {
+      if (lenisRef.current) {
+        lenisRef.current.destroy();
+        lenisRef.current = null;
+      }
+      return;
+    }
+
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      syncTouch: false,
+    });
+    lenisRef.current = lenis;
+
+    lenis.on("scroll", (instance) => {
+      storyScrollState.velocity = instance.velocity;
+    });
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = window.requestAnimationFrame(raf);
+    };
+    rafId = window.requestAnimationFrame(raf);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [coverExited, calmMotion]);
+
+  // Single passive rAF-throttled scroll tracker & DOM chapter anchor publisher
   useEffect(() => {
     if (!coverExited || !stageRef.current) return;
 
-    let cancelled = false;
-    let lenis: Lenis | null = null;
-    let tickerCallback: ((time: number) => void) | null = null;
-    let ctx: gsap.Context | null = null;
+    interface ChapterMeasure {
+      id: StoryStationKey;
+      top: number;
+      height: number;
+    }
 
-    const rafId = window.requestAnimationFrame(() => {
-      if (cancelled || !stageRef.current) return;
+    let chapterMeasures: ChapterMeasure[] = [];
+    let maxScroll = 1;
+    let ticking = false;
+    let lastY = window.scrollY;
+    let lastTime = performance.now();
+    let prevActiveId: StoryStationKey = "opening";
 
-      gsap.registerPlugin(ScrollTrigger);
+    const measureLayout = () => {
+      const vh = Math.max(1, window.innerHeight);
+      maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - vh
+      );
+      chapterMeasures = chapters
+        .map((ch) => {
+          const el = document.getElementById(`chapter-${ch.id}`);
+          if (!el) return null;
+          return {
+            id: ch.id,
+            top: el.offsetTop,
+            height: Math.max(1, el.offsetHeight),
+          };
+        })
+        .filter((item): item is ChapterMeasure => item !== null);
 
-      const isDesktop = window.innerWidth >= 768;
-      const prefersReduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      storyScrollState.reducedMotion = prefersReduced;
+      const anchors: ChapterScrollAnchor[] = chapterMeasures.map((m, idx) => {
+        const startP = Math.max(0, Math.min(1, m.top / maxScroll));
+        const endP = Math.max(
+          startP + 0.001,
+          Math.min(1, (m.top + m.height) / maxScroll)
+        );
+        const anchorY =
+          idx === 0
+            ? 0
+            : m.top + Math.max(0, m.height - vh) * 0.45;
+        const anchorP = Math.max(0, Math.min(1, anchorY / maxScroll));
+        return { id: m.id, anchorP, startP, endP };
+      });
+      storyScrollState.chapterAnchors = anchors;
+    };
 
-      if (!prefersReduced) {
-        lenis = new Lenis({
-          duration: 1.1,
-          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-          smoothWheel: true,
-          touchMultiplier: 1.35,
-        });
-        lenisRef.current = lenis;
+    const syncScroll = () => {
+      ticking = false;
+      const now = performance.now();
+      const dt = Math.max(0.004, Math.min(0.1, (now - lastTime) / 1000));
+      const y = window.scrollY;
+      if (!lenisRef.current) {
+        const rawVelocity = (y - lastY) / dt;
+        storyScrollState.velocity = Math.max(-2400, Math.min(2400, rawVelocity)) * 0.016;
+      }
+      lastY = y;
+      lastTime = now;
 
-        lenis.on("scroll", (instance) => {
-          storyScrollState.velocity = instance.velocity;
-          ScrollTrigger.update();
-        });
+      const progress = Math.max(0, Math.min(1, y / maxScroll));
+      storyScrollState.globalProgress = progress;
 
-        tickerCallback = (time: number) => {
-          lenis?.raf(time * 1000);
-        };
-        gsap.ticker.add(tickerCallback);
-        gsap.ticker.lagSmoothing(0);
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
       }
 
-      ctx = gsap.context(() => {
-        const root = stageRef.current;
-        if (!root) return;
-
-        ScrollTrigger.create({
-          trigger: root,
-          start: "top top",
-          end: "bottom bottom",
-          onUpdate: (self) => {
-            storyScrollState.globalProgress = self.progress;
-            document.documentElement.style.setProperty(
-              "--story-progress",
-              self.progress.toFixed(4)
-            );
-          },
-        });
-
-        const chapterSections = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll("[data-chapter-id]")
-        );
-
-        chapterSections.forEach((section, idx) => {
-          const chapterId = section.dataset.chapterId as StoryStationKey;
-          if (!chapterId) return;
-
-          ScrollTrigger.create({
-            trigger: section,
-            start: "top 58%",
-            end: "bottom 42%",
-            onEnter: () => {
-              storyScrollState.activeId = chapterId;
-              storyScrollState.activeIndex = idx;
-              setActiveChapterId(chapterId);
-            },
-            onEnterBack: () => {
-              storyScrollState.activeId = chapterId;
-              storyScrollState.activeIndex = idx;
-              setActiveChapterId(chapterId);
-            },
-            onUpdate: (self) => {
-              if (storyScrollState.activeId === chapterId) {
-                storyScrollState.chapterProgress = self.progress;
-              }
-            },
-          });
-
-          if (prefersReduced || chapterId === "opening") return;
-
-          const staggerItems = section.querySelectorAll("[data-stagger-item]");
-          if (staggerItems.length > 0) {
-            gsap.from(staggerItems, {
-              y: 26,
-              opacity: 0,
-              duration: 0.8,
-              stagger: 0.1,
-              ease: "power2.out",
-              clearProps: "transform",
-              scrollTrigger: {
-                trigger: section,
-                start: "top 82%",
-                once: true,
-              },
-            });
-          }
-        });
-
-        if (prefersReduced) return;
-
-        const masks = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll(
-            "[data-chapter-id]:not([data-chapter-id='opening']) [data-reveal-mask]"
-          )
-        );
-        masks.forEach((el) => {
-          gsap.from(el, {
-            yPercent: 105,
-            opacity: 0,
-            duration: 0.95,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 88%",
-              once: true,
-            },
-          });
-        });
-
-        const archExpandEls = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll("[data-arch-expand]")
-        );
-        archExpandEls.forEach((el) => {
-          gsap.fromTo(
-            el,
-            { scale: 0.86, opacity: 0.1 },
-            {
-              scale: 1.12,
-              opacity: 0.26,
-              ease: "none",
-              scrollTrigger: {
-                trigger: el.closest("section") ?? el,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.7,
-              },
-            }
-          );
-        });
-
-        const scrubBlocks = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll("[data-scrub-words]")
-        );
-        scrubBlocks.forEach((block) => {
-          const words = block.querySelectorAll(".scrub-word");
-          if (words.length === 0) return;
-          gsap.to(words, {
-            opacity: 1,
-            y: 0,
-            stagger: 0.08,
-            ease: "none",
-            scrollTrigger: {
-              trigger: block,
-              start: "top 80%",
-              end: "bottom 46%",
-              scrub: 0.6,
-            },
-          });
-        });
-
-        const leftSplits = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll("[data-split-left]")
-        );
-        const rightSplits = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll("[data-split-right]")
-        );
-        const spineCrests = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll("[data-spine-crest]")
-        );
-
-        if (isDesktop) {
-          leftSplits.forEach((el) => {
-            gsap.fromTo(
-              el,
-              { x: -44, rotateY: 7, opacity: 0.4 },
-              {
-                x: 0,
-                rotateY: 0,
-                opacity: 1,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: el,
-                  start: "top 92%",
-                  end: "center 55%",
-                  scrub: 0.8,
-                },
-              }
-            );
-          });
-
-          rightSplits.forEach((el) => {
-            gsap.fromTo(
-              el,
-              { x: 44, rotateY: -7, opacity: 0.4 },
-              {
-                x: 0,
-                rotateY: 0,
-                opacity: 1,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: el,
-                  start: "top 92%",
-                  end: "center 55%",
-                  scrub: 0.8,
-                },
-              }
-            );
-          });
-
-          spineCrests.forEach((el) => {
-            gsap.fromTo(
-              el,
-              { scale: 0.78, opacity: 0.2 },
-              {
-                scale: 1.04,
-                opacity: 0.9,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: el.closest("section") ?? el,
-                  start: "top 75%",
-                  end: "center 45%",
-                  scrub: 0.8,
-                },
-              }
-            );
-          });
+      const viewportMid = y + window.innerHeight * 0.42;
+      let activeIdx = 0;
+      for (let i = 0; i < chapterMeasures.length; i++) {
+        if (chapterMeasures[i].top <= viewportMid) {
+          activeIdx = i;
         }
+      }
 
-        const pavilionArches = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll("[data-arch-parallax]")
+      const active = chapterMeasures[activeIdx];
+      if (active) {
+        const chProg = Math.max(
+          0,
+          Math.min(1, (viewportMid - active.top) / active.height)
         );
-        pavilionArches.forEach((el) => {
-          const isInner = el.dataset.archParallax === "inner";
-          gsap.fromTo(
-            el,
-            { scale: isInner ? 0.92 : 0.98 },
-            {
-              scale: isInner ? 1.18 : 1.1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: el.closest("section") ?? el,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.7,
-              },
-            }
-          );
-        });
+        storyScrollState.activeIndex = activeIdx;
+        storyScrollState.activeId = active.id;
+        storyScrollState.chapterProgress = chProg;
 
-        const timelineSpines = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll("[data-timeline-spine]")
-        );
-        timelineSpines.forEach((el) => {
-          gsap.fromTo(
-            el,
-            { scaleY: 0 },
-            {
-              scaleY: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: el.closest("section") ?? el,
-                start: "top 72%",
-                end: "bottom 55%",
-                scrub: 0.6,
-              },
-            }
-          );
-        });
-
-        const bifoldCards = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll("[data-bifold-card]")
-        );
-        bifoldCards.forEach((el, idx) => {
-          gsap.fromTo(
-            el,
-            { rotateX: -12, y: 32, opacity: 0 },
-            {
-              rotateX: 0,
-              y: 0,
-              opacity: 1,
-              duration: 0.85,
-              delay: idx * 0.12,
-              ease: "power3.out",
-              clearProps: "transform",
-              scrollTrigger: {
-                trigger: el,
-                start: "top 85%",
-                once: true,
-              },
-            }
-          );
-        });
-
-        const compassRings = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll("[data-compass-spin]")
-        );
-        compassRings.forEach((el) => {
-          gsap.fromTo(
-            el,
-            { rotation: -24, scale: 0.92 },
-            {
-              rotation: 28,
-              scale: 1.08,
-              ease: "none",
-              scrollTrigger: {
-                trigger: el.closest("section") ?? el,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.8,
-              },
-            }
-          );
-        });
-
-        const timepieceDials = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll("[data-timepiece-zoom]")
-        );
-        timepieceDials.forEach((el) => {
-          gsap.fromTo(
-            el,
-            { scale: 0.92, opacity: 0.6 },
-            {
-              scale: 1,
-              opacity: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: el,
-                start: "top 88%",
-                end: "center 55%",
-                scrub: 0.7,
-              },
-            }
-          );
-        });
-
-        if (isDesktop) {
-          const gallerySection = root.querySelector<HTMLElement>(
-            "[data-horizontal-gallery]"
-          );
-          const track = gallerySection?.querySelector<HTMLElement>(
-            "[data-horizontal-track]"
-          );
-          const progressBar = gallerySection?.querySelector<HTMLElement>(
-            "[data-album-progress]"
-          );
-
-          if (gallerySection && track && track.parentElement) {
-            const getDistance = () =>
-              Math.max(
-                0,
-                track.scrollWidth - (track.parentElement?.clientWidth ?? 0)
-              );
-
-            if (getDistance() > 24) {
-              const horizontalTl = gsap.timeline({
-                scrollTrigger: {
-                  trigger: gallerySection,
-                  start: "top top",
-                  end: () => `+=${Math.round(getDistance() * 1.15)}`,
-                  pin: true,
-                  scrub: 0.8,
-                  invalidateOnRefresh: true,
-                  anticipatePin: 1,
-                },
-              });
-
-              horizontalTl.to(
-                track,
-                {
-                  x: () => -getDistance(),
-                  ease: "none",
-                },
-                0
-              );
-
-              if (progressBar) {
-                horizontalTl.to(
-                  progressBar,
-                  {
-                    scaleX: 1,
-                    ease: "none",
-                  },
-                  0
-                );
-              }
-            }
-          }
+        if (active.id !== prevActiveId) {
+          prevActiveId = active.id;
+          setActiveChapterId(active.id);
         }
+      }
+    };
 
-        const slipCards = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll("[data-slip-card]")
-        );
-        slipCards.forEach((el, idx) => {
-          gsap.fromTo(
-            el,
-            { y: 44, rotateZ: idx % 2 === 0 ? -1.2 : 1.2, opacity: 0 },
-            {
-              y: 0,
-              rotateZ: 0,
-              opacity: 1,
-              duration: 0.8,
-              ease: "power2.out",
-              clearProps: "transform",
-              scrollTrigger: {
-                trigger: el,
-                start: "top 86%",
-                once: true,
-              },
-            }
-          );
-        });
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(syncScroll);
+      }
+    };
 
-        const depthEls = gsap.utils.toArray<HTMLElement>(
-          root.querySelectorAll("[data-depth]")
-        );
-        depthEls.forEach((el) => {
-          const raw = Number(el.dataset.depth || 0);
-          if (!raw) return;
-          const shift = isDesktop ? raw : raw * 0.4;
-          gsap.fromTo(
-            el,
-            { y: -shift },
-            {
-              y: shift,
-              ease: "none",
-              scrollTrigger: {
-                trigger: el,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
-              },
-            }
-          );
-        });
-      }, stageRef);
+    let lastW = window.innerWidth;
+    let lastH = window.innerHeight;
+    const onResize = () => {
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      if (nextW === lastW && Math.abs(nextH - lastH) < 120) return;
+      lastW = nextW;
+      lastH = nextH;
+      measureLayout();
+      onScroll();
+    };
 
-      ScrollTrigger.refresh();
-    });
+    const onOrientationChange = () => {
+      window.setTimeout(() => {
+        lastW = window.innerWidth;
+        lastH = window.innerHeight;
+        measureLayout();
+        onScroll();
+      }, 120);
+    };
+
+    measureLayout();
+    syncScroll();
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("orientationchange", onOrientationChange);
+    if (document.fonts && document.fonts.ready) {
+      void document.fonts.ready.then(() => {
+        measureLayout();
+        onScroll();
+      });
+    }
 
     return () => {
-      cancelled = true;
-      window.cancelAnimationFrame(rafId);
-      document.documentElement.style.removeProperty("--story-progress");
-      ctx?.revert();
-      if (tickerCallback) {
-        gsap.ticker.remove(tickerCallback);
-      }
-      if (lenis) {
-        lenis.destroy();
-        lenisRef.current = null;
-      }
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onOrientationChange);
     };
   }, [coverExited, chapters]);
 
+  // Smooth auto-scroll mode (yields immediately on wheel, touch, or key navigation)
   useEffect(() => {
-    if (!isAutoPlaying || reducedMotion || !isOpen) {
+    if (!isAutoPlaying || !isOpen) {
       if (autoPlayRafRef.current !== null) {
-        cancelAnimationFrame(autoPlayRafRef.current);
+        window.cancelAnimationFrame(autoPlayRafRef.current);
         autoPlayRafRef.current = null;
       }
       return;
@@ -674,44 +403,62 @@ export default function InvitationExperience({
 
     let lastTime = performance.now();
 
+    const stopAuto = () => {
+      setIsAutoPlaying(false);
+    };
+
     const step = (now: number) => {
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
       const maxScroll =
         document.documentElement.scrollHeight - window.innerHeight;
-      if (window.scrollY >= maxScroll - 4) {
+      if (window.scrollY >= maxScroll - 2) {
         setIsAutoPlaying(false);
         return;
       }
 
-      const nextY = window.scrollY + dt * 72;
+      const pxPerSecond = calmMotion ? 56 : 74;
+      const nextY = window.scrollY + pxPerSecond * dt;
       if (lenisRef.current) {
         lenisRef.current.scrollTo(nextY, { immediate: true });
       } else {
-        window.scrollTo(0, nextY);
+        window.scrollBy({ top: pxPerSecond * dt, behavior: "auto" });
       }
-
-      autoPlayRafRef.current = requestAnimationFrame(step);
+      autoPlayRafRef.current = window.requestAnimationFrame(step);
     };
 
-    autoPlayRafRef.current = requestAnimationFrame(step);
+    const onKeyInterrupt = (event: KeyboardEvent) => {
+      if (
+        [
+          "ArrowDown",
+          "ArrowUp",
+          "PageDown",
+          "PageUp",
+          "Home",
+          "End",
+          " ",
+        ].includes(event.key)
+      ) {
+        stopAuto();
+      }
+    };
 
-    const stopOnManualInput = () => setIsAutoPlaying(false);
-    window.addEventListener("wheel", stopOnManualInput, { passive: true });
-    window.addEventListener("touchstart", stopOnManualInput, { passive: true });
-    window.addEventListener("keydown", stopOnManualInput);
+    window.addEventListener("wheel", stopAuto, { passive: true });
+    window.addEventListener("touchstart", stopAuto, { passive: true });
+    window.addEventListener("keydown", onKeyInterrupt);
+    autoPlayRafRef.current = window.requestAnimationFrame(step);
 
     return () => {
       if (autoPlayRafRef.current !== null) {
-        cancelAnimationFrame(autoPlayRafRef.current);
+        window.cancelAnimationFrame(autoPlayRafRef.current);
         autoPlayRafRef.current = null;
       }
-      window.removeEventListener("wheel", stopOnManualInput);
-      window.removeEventListener("touchstart", stopOnManualInput);
-      window.removeEventListener("keydown", stopOnManualInput);
+      window.removeEventListener("wheel", stopAuto);
+      window.removeEventListener("touchstart", stopAuto);
+      window.removeEventListener("keydown", onKeyInterrupt);
     };
-  }, [isAutoPlaying, reducedMotion, isOpen]);
+  }, [isAutoPlaying, calmMotion, isOpen]);
 
   const scrollToChapter = useCallback(
     (id: StoryStationKey) => {
@@ -719,20 +466,25 @@ export default function InvitationExperience({
       const target = document.getElementById(`chapter-${id}`);
       if (!target) return;
 
-      if (lenisRef.current && !reducedMotion) {
-        lenisRef.current.scrollTo(target, { duration: 1.25 });
+      if (lenisRef.current && !calmMotion) {
+        lenisRef.current.scrollTo(target, { duration: 1.15 });
       } else {
         target.scrollIntoView({
-          behavior: reducedMotion ? "auto" : "smooth",
+          behavior: calmMotion ? "auto" : "smooth",
+          block: "start",
         });
       }
     },
-    [reducedMotion]
+    [calmMotion]
   );
 
   const handleToggleAutoPlay = useCallback(() => {
     setIsAutoPlaying((prev) => !prev);
   }, []);
+
+  const handleToggleCalmMotion = useCallback(() => {
+    setCalmMotionOverride((prev) => !(prev ?? reducedMotion));
+  }, [reducedMotion]);
 
   const nextAfterOpening = chapters[1]?.id ?? "couple";
 
@@ -745,6 +497,7 @@ export default function InvitationExperience({
           coverVisible={false}
           mountStoryStations={deepStationsReady}
           animateLoop={coverExited}
+          calmMotion={calmMotion}
         />
       )}
 
@@ -755,7 +508,7 @@ export default function InvitationExperience({
           guestName={guestName}
           date={data.akad.date}
           isOpening={coverPhase === "opening"}
-          reducedMotion={reducedMotion}
+          reducedMotion={calmMotion}
           onOpen={handleOpen}
           onOpenComplete={handleOpenComplete}
         />
@@ -776,16 +529,21 @@ export default function InvitationExperience({
         aria-hidden={!isOpen || undefined}
         className={`relative ${!isOpen ? "pointer-events-none select-none" : ""}`}
       >
-        {coverExited && data.features.particles && <Particles />}
+        {coverExited &&
+          data.features.particles &&
+          !data.features.threeD &&
+          !calmMotion && <Particles />}
 
         {coverExited && (
           <ChapterNav
             chapters={chapters}
             activeId={activeChapterId}
-            isAutoPlaying={isAutoPlaying && !reducedMotion}
-            reducedMotion={reducedMotion}
+            progressBarRef={progressBarRef}
+            isAutoPlaying={isAutoPlaying}
+            calmMotion={calmMotion}
             onSelectChapter={scrollToChapter}
             onToggleAutoPlay={handleToggleAutoPlay}
+            onToggleCalmMotion={handleToggleCalmMotion}
           />
         )}
 

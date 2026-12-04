@@ -225,7 +225,7 @@ export default function RSVPSection({
     <section
       id="chapter-rsvp"
       data-chapter-id="rsvp"
-      className="chapter-surface story-perspective relative overflow-x-clip px-5 py-24 sm:px-8 sm:py-32 lg:px-16"
+      className="chapter-surface relative overflow-x-clip px-4 py-16 sm:px-8 sm:py-28 lg:px-16 lg:py-32"
       style={{
         background:
           "linear-gradient(180deg, color-mix(in srgb, var(--bg-alt) 84%, transparent) 0%, color-mix(in srgb, var(--bg) 88%, transparent) 100%)",
@@ -262,7 +262,8 @@ export default function RSVPSection({
         />
 
         <div
-          data-slip-card
+          data-reveal="slip"
+          data-reveal-delay="100"
           className="mt-8 rounded-2xl p-6 shadow-sm sm:mt-10 sm:p-9"
           style={{
             backgroundColor: "color-mix(in srgb, var(--surface-elevated) 96%, transparent)",
