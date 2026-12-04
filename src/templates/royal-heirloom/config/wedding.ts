@@ -168,22 +168,22 @@ export const config = {
   },
 
   groom: {
-    name: "Ahmad Wahyu",
-    fullName: "Ahmad Wahyu Pratama",
-    father: "Bapak Surya Pratama",
-    mother: "Ibu Dewi Lestari",
+    name: "Naruto",
+    fullName: "Naruto Uzumaki",
+    father: "Bapak Minato Namikaze",
+    mother: "Ibu Kushina Uzumaki",
     childOrder: "Putra pertama",
     photo: `${TEMPLATE_IMAGE_BASE}/l3oaT.webp`,
-    instagram: "@wahyupratama",
+    instagram: "@naruto.uzumaki",
   },
   bride: {
-    name: "Siti Aisyah",
-    fullName: "Siti Aisyah Putri",
-    father: "Bapak Muhammad Hasan",
-    mother: "Ibu Fatimah Zahra",
+    name: "Hinata",
+    fullName: "Hinata Hyuga",
+    father: "Bapak Hiashi Hyuga",
+    mother: "Ibu Hizashi Hyuga",
     childOrder: "Putri kedua",
     photo: `${TEMPLATE_IMAGE_BASE}/eS8Ib.webp`,
-    instagram: "@aisyahputri",
+    instagram: "@hinata.hyuga",
   },
 
   akad: {
@@ -192,10 +192,10 @@ export const config = {
     endTime: "09:30",
     venue: "Masjid Agung Al-Azhar",
     address:
-      "Jl. Sisingamangaraja, Kebayoran Baru, Jakarta Selatan, DKI Jakarta 12110",
+      "jl. Konoha No. 1, RT 02/RW 03, Kelurahan Konoha, Jakarta Selatan 12950",
     mapsUrl: "https://goo.gl/maps/example",
     mapsEmbed:
-      "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.0!2d106.8!3d-6.2!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1",
+      "https://www.google.com/maps",
   },
   resepsi: {
     date: "2026-06-15",
@@ -205,7 +205,7 @@ export const config = {
     address:
       "Jl. Gatot Subroto Kav. 37, Kuningan, Jakarta Selatan, DKI Jakarta 12950",
     mapsUrl: "https://goo.gl/maps/example2",
-    dressCode: "Formal: Sage Green & Gold",
+    dressCode: "Formal",
   },
 
   quotes: [
@@ -234,25 +234,25 @@ export const config = {
       type: "bank",
       bankName: "Bank Central Asia (BCA)",
       accountNumber: "1234567890",
-      accountHolder: "Ahmad Wahyu Pratama",
+      accountHolder: "naruto uzumaki",
     },
     {
       type: "bank",
       bankName: "Bank Mandiri",
       accountNumber: "0987654321",
-      accountHolder: "Siti Aisyah Putri",
+      accountHolder: "hinata hyuga",
     },
     {
       type: "address",
       label: "Kirim Hadiah",
       address:
-        "Jl. Mawar No. 10, RT 05/RW 03, Kelurahan Menteng, Jakarta Pusat 10310",
+        "Jl. konoha No. 1, RT 02/RW 03, Kelurahan Konoha, Jakarta Selatan 12950",
       phone: "0812-3456-7890",
     },
   ],
 
-  hashtag: "#WahyuAisyah2026",
-  footerText: "With Love, Wahyu & Aisyah",
+  hashtag: "#NarutoHinata2026",
+  footerText: "With Love, Naruto & Hinata",
 
   features: {
     music: true,

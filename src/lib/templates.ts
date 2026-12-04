@@ -14,7 +14,7 @@ export const THEMES: ThemeItem[] = [
     id: 'tema-1',
     slug: 'tema-1',
     title: 'Royal Heirloom 3D (Premium)',
-    previewImage: '/images/tema-1.jpg',
+    previewImage: '/images/template1.png',
     demoUrl: '/templates/royal-heirloom',
     available: true,
   },
