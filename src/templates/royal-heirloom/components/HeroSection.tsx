@@ -32,7 +32,7 @@ export default function HeroSection({
     <section
       id="chapter-opening"
       data-chapter-id="opening"
-      className="chapter-surface story-perspective relative flex min-h-[100dvh] flex-col justify-between overflow-x-clip px-5 pb-20 pt-10 sm:px-8 lg:px-16"
+      className="chapter-surface relative flex min-h-[100dvh] flex-col justify-between overflow-x-clip px-4 pb-24 pt-7 sm:px-8 sm:pb-20 sm:pt-10 lg:px-16"
       style={{
         background:
           "linear-gradient(180deg, color-mix(in srgb, var(--bg-alt) 82%, transparent) 0%, color-mix(in srgb, var(--bg) 74%, transparent) 100%)",
@@ -59,7 +59,7 @@ export default function HeroSection({
       />
 
       <header
-        className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-4 border-b pb-4"
+        className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pb-3.5 sm:pb-4"
         style={{ borderColor: "var(--border-hairline)" }}
       >
         <div className="flex items-center gap-3">
@@ -90,9 +90,9 @@ export default function HeroSection({
       </header>
 
       <div className="relative z-10 mx-auto my-auto grid w-full max-w-6xl grid-cols-1 items-end gap-10 py-12 lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-8" data-depth="-18">
+        <div className="lg:col-span-8" data-motion="depth" data-depth="-18">
           <p
-            data-stagger-item
+            data-reveal="fade"
             className="font-body text-base font-medium sm:text-lg"
             style={{ color: "var(--accent-ink)" }}
           >
@@ -100,14 +100,14 @@ export default function HeroSection({
           </p>
 
           <h1
-            className="display-heading mt-5 font-semibold"
+            className="display-heading mt-4 font-semibold sm:mt-5"
             style={{
-              fontSize: "clamp(3rem, 9.5vw, 6.75rem)",
+              fontSize: "clamp(2.35rem, 9.5vw, 6.75rem)",
               color: "var(--ink-strong)",
             }}
           >
             <span className="block overflow-hidden pb-1">
-              <span data-reveal-mask className="block">
+              <span data-reveal="mask" data-reveal-delay="80" className="block">
                 {groomName}
               </span>
             </span>
@@ -119,7 +119,8 @@ export default function HeroSection({
                 style={{ backgroundColor: "var(--primary)" }}
               />
               <span
-                data-stagger-item
+                data-reveal="fade"
+                data-reveal-delay="140"
                 className="font-display font-normal italic"
                 style={{
                   fontSize: "clamp(2rem, 5vw, 3.75rem)",
@@ -136,7 +137,11 @@ export default function HeroSection({
             </span>
 
             <span className="block overflow-hidden pb-2">
-              <span data-reveal-mask className="editorial-highlight block">
+              <span
+                data-reveal="mask"
+                data-reveal-delay="180"
+                className="editorial-highlight block"
+              >
                 {brideName}
               </span>
             </span>
@@ -144,12 +149,14 @@ export default function HeroSection({
         </div>
 
         <div
+          data-motion="depth"
           data-depth="16"
           className="flex flex-col justify-end border-l-0 pt-2 lg:col-span-4 lg:border-l lg:pl-8 lg:pt-0"
           style={{ borderColor: "var(--border-hairline)" }}
         >
           <p
-            data-stagger-item
+            data-reveal="card"
+            data-reveal-delay="220"
             className="font-body text-sm leading-relaxed sm:text-base"
             style={{ color: "var(--ink-muted)" }}
           >
@@ -158,7 +165,8 @@ export default function HeroSection({
           </p>
 
           <div
-            data-stagger-item
+            data-reveal="card"
+            data-reveal-delay="300"
             className="mt-7 rounded-xl px-5 py-4"
             style={{
               backgroundColor: "color-mix(in srgb, var(--surface-paper) 88%, transparent)",
@@ -178,7 +186,7 @@ export default function HeroSection({
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between pt-4">
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-start gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-body text-xs sm:text-sm" style={{ color: "var(--ink-muted)" }}>
           Gulir ke bawah untuk mengikuti setiap bab cerita
         </p>

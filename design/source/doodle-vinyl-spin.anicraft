@@ -1,0 +1,419 @@
+{
+  "format": "anicraft",
+  "version": 3,
+  "generator": "AniCraft 0.3.0",
+  "paths": [
+    "M112 60C112 88.71881 88.71881 112 60 112C31.28119 112 8 88.71881 8 60C8 31.28119 31.28119 8 60 8C88.71881 8 112 31.28119 112 60Z",
+    "M26 40C33.235 28.283 46.242 21.396 60 22M94 80C86.765 91.717 73.758 98.604 60 98M34 44C39.611 35.096 49.478 29.783 60 30M86 76C80.389 84.904 70.522 90.217 60 90",
+    "M81 60C81 71.59798 71.59798 81 60 81C48.40202 81 39 71.59798 39 60C39 48.40202 48.40202 39 60 39C71.59798 39 81 48.40202 81 60Z",
+    "M60 47C60 44 56 42 54.5 44.5C53 47 57 50.5 60 53C63 50.5 67 47 65.5 44.5C64 42 60 44 60 47Z",
+    "M64.5 62.5C64.5 64.98528 62.485283 67 60 67C57.514717 67 55.5 64.98528 55.5 62.5C55.5 60.014717 57.514717 58 60 58C62.485283 58 64.5 60.014717 64.5 62.5Z"
+  ],
+  "document": {
+    "stage": {
+      "width": 140,
+      "height": 140,
+      "fps": 24.0,
+      "background": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      }
+    },
+    "scenes": [
+      {
+        "name": "Scene 1",
+        "timeline": {
+          "layers": [
+            {
+              "id": 2,
+              "name": "doodle-vinyl",
+              "kind": "Normal",
+              "visible": true,
+              "locked": false,
+              "outline": false,
+              "color": {
+                "r": 0.4,
+                "g": 0.73333335,
+                "b": 0.41568628,
+                "a": 1.0
+              },
+              "keyframes": [
+                {
+                  "start": 0,
+                  "duration": 48,
+                  "elements": [
+                    {
+                      "id": 10,
+                      "name": "",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          70.0,
+                          70.0
+                        ]
+                      },
+                      "color": {
+                        "alpha": 1.0,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Symbol": {
+                          "symbol": 8,
+                          "loop_mode": "Loop",
+                          "first_frame": 0
+                        }
+                      }
+                    }
+                  ],
+                  "tween": null,
+                  "motion": {
+                    "target": 10,
+                    "tracks": [
+                      {
+                        "property": "rotation",
+                        "keys": [
+                          {
+                            "frame": 0,
+                            "value": 0.0
+                          },
+                          {
+                            "frame": 47,
+                            "value": 352.5
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "label": ""
+                }
+              ]
+            },
+            {
+              "id": 1,
+              "name": "Layer 1",
+              "kind": "Normal",
+              "visible": true,
+              "locked": false,
+              "outline": false,
+              "color": {
+                "r": 0.30980393,
+                "g": 0.6392157,
+                "b": 1.0,
+                "a": 1.0
+              },
+              "keyframes": [
+                {
+                  "start": 0,
+                  "duration": 1,
+                  "elements": [],
+                  "tween": null,
+                  "label": ""
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "library": [
+      {
+        "id": 8,
+        "name": "Tween 1",
+        "kind": "Graphic",
+        "timeline": {
+          "layers": [
+            {
+              "id": 9,
+              "name": "Layer 1",
+              "kind": "Normal",
+              "visible": true,
+              "locked": false,
+              "outline": false,
+              "color": {
+                "r": 0.30980393,
+                "g": 0.6392157,
+                "b": 1.0,
+                "a": 1.0
+              },
+              "keyframes": [
+                {
+                  "start": 0,
+                  "duration": 1,
+                  "elements": [
+                    {
+                      "id": 3,
+                      "name": "VinylDiscOuter",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          -60.0,
+                          -60.0
+                        ]
+                      },
+                      "color": {
+                        "alpha": 1.0,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Shape": {
+                          "path": 0,
+                          "fill": {
+                            "Solid": {
+                              "r": 0.12156863,
+                              "g": 0.14117648,
+                              "b": 0.1764706,
+                              "a": 1.0
+                            }
+                          },
+                          "stroke": {
+                            "color": {
+                              "r": 0.12156863,
+                              "g": 0.14117648,
+                              "b": 0.1764706,
+                              "a": 1.0
+                            },
+                            "width": 2.0,
+                            "style": {
+                              "cap": "butt",
+                              "join": "miter",
+                              "miter_limit": 10.0
+                            }
+                          },
+                          "fill_rule": "NonZero"
+                        }
+                      }
+                    },
+                    {
+                      "id": 4,
+                      "name": "VinylGrooveGlints",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          -60.0,
+                          -60.0
+                        ]
+                      },
+                      "color": {
+                        "alpha": 0.45,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Shape": {
+                          "path": 1,
+                          "fill": null,
+                          "stroke": {
+                            "color": {
+                              "r": 0.8627451,
+                              "g": 0.90588236,
+                              "b": 0.9607843,
+                              "a": 1.0
+                            },
+                            "width": 1.8,
+                            "style": {
+                              "cap": "round",
+                              "join": "round",
+                              "miter_limit": 4.0
+                            }
+                          },
+                          "fill_rule": "NonZero"
+                        }
+                      }
+                    },
+                    {
+                      "id": 5,
+                      "name": "VinylCenterLabel",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          -60.0,
+                          -60.0
+                        ]
+                      },
+                      "color": {
+                        "alpha": 1.0,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Shape": {
+                          "path": 2,
+                          "fill": {
+                            "Solid": {
+                              "r": 0.9647059,
+                              "g": 0.8980392,
+                              "b": 0.69803923,
+                              "a": 1.0
+                            }
+                          },
+                          "stroke": {
+                            "color": {
+                              "r": 0.99215686,
+                              "g": 0.9843137,
+                              "b": 0.96862745,
+                              "a": 1.0
+                            },
+                            "width": 1.8,
+                            "style": {
+                              "cap": "butt",
+                              "join": "miter",
+                              "miter_limit": 10.0
+                            }
+                          },
+                          "fill_rule": "NonZero"
+                        }
+                      }
+                    },
+                    {
+                      "id": 6,
+                      "name": "LabelHeart",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          -60.0,
+                          -60.0
+                        ]
+                      },
+                      "color": {
+                        "alpha": 1.0,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Shape": {
+                          "path": 3,
+                          "fill": {
+                            "Solid": {
+                              "r": 0.8392157,
+                              "g": 0.48235294,
+                              "b": 0.4509804,
+                              "a": 1.0
+                            }
+                          },
+                          "stroke": {
+                            "color": {
+                              "r": 0.12156863,
+                              "g": 0.14117648,
+                              "b": 0.1764706,
+                              "a": 1.0
+                            },
+                            "width": 1.1,
+                            "style": {
+                              "cap": "round",
+                              "join": "round",
+                              "miter_limit": 4.0
+                            }
+                          },
+                          "fill_rule": "NonZero"
+                        }
+                      }
+                    },
+                    {
+                      "id": 7,
+                      "name": "SpindleHole",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          -60.0,
+                          -60.0
+                        ]
+                      },
+                      "color": {
+                        "alpha": 1.0,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Shape": {
+                          "path": 4,
+                          "fill": {
+                            "Solid": {
+                              "r": 0.99215686,
+                              "g": 0.9843137,
+                              "b": 0.96862745,
+                              "a": 1.0
+                            }
+                          },
+                          "stroke": {
+                            "color": {
+                              "r": 0.12156863,
+                              "g": 0.14117648,
+                              "b": 0.1764706,
+                              "a": 1.0
+                            },
+                            "width": 1.5,
+                            "style": {
+                              "cap": "butt",
+                              "join": "miter",
+                              "miter_limit": 10.0
+                            }
+                          },
+                          "fill_rule": "NonZero"
+                        }
+                      }
+                    }
+                  ],
+                  "tween": null,
+                  "label": ""
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "next_id": 11
+  }
+}

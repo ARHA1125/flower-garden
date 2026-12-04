@@ -26,4 +26,22 @@ export const TEMPLATE_REGISTRY: readonly TemplateCatalogEntry[] = [
       "blush",
     ],
   },
+  {
+    slug: "sumi-vows",
+    name: "Sumi Vows 3D (Islami Modern)",
+    tier: "premium",
+    route: "/templates/sumi-vows",
+    tagline:
+      "Undangan pernikahan digital 3D bergaya lukis tinta sumi-e & ukiran modern bernuansa Islami dengan scrollytelling interaktif.",
+    presets: ["vermilion"],
+  },
+  {
+    slug: "polaroid-doodle",
+    name: "Polaroid Doodle 3D (Korean Minimalist)",
+    tier: "premium",
+    route: "/templates/polaroid-doodle",
+    tagline:
+      "Undangan pernikahan 3D bergaya ilustrasi doodle minimalis & scrapbook Polaroid bernuansa Islami modern dengan latar arsiran pensil GLSL.",
+    presets: ["sage"],
+  },
 ] as const;

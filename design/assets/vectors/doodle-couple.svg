@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="320" height="360" viewBox="0 0 320 360">
+  <title>doodle-couple</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <circle id="WashSkyCircle" cx="106" cy="112" r="68" fill="#dce7f5" opacity="0.66"/>
+    <circle id="WashButterCircle" cx="219" cy="185" r="63" fill="#f6e5b2" opacity="0.62"/>
+    <ellipse id="WashBlushOval" cx="154" cy="271" rx="46" ry="35" fill="#f4dcd8" opacity="0.64"/>
+    <path id="GroomNeck" d="M188 168 L188 188 M208 168 L208 188" fill="none" stroke="#1f242d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="GroomSuitBody" d="M156 206 C166 190 182 186 198 186 C216 186 234 192 242 208 C250 242 254 286 254 326 L154 326 Z" fill="#fdfbf7" stroke="#1f242d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="GroomSuitDetail" d="M184 188 L198 232 L212 188 M189 204 C195 207.333 201 207.333 207 204 M198 232 L198 326 M214 234 L228 234" fill="none" stroke="#1f242d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon id="GroomBowtie" points="192,200 198,204 204,200 204,208 198,204 192,208" fill="#d67b73" stroke="#1f242d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="GroomFace" d="M198 96 C178 96 165 112 165 135 C165 158 180 172 198 172 C216 172 231 158 231 135 C231 112 218 96 198 96 Z" fill="#fdfbf7" stroke="#1f242d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="GroomHair" d="M164 128 C162 102 176 86 198 86 C221 86 234 102 232 128 C224 114 212 110 198 113 C188 109 174 114 164 128 Z" fill="#1f242d" stroke="#1f242d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="GroomExpression" d="M183 135 C186.333 131.667 189.667 131.667 193 135 M204 135 C207.333 131.667 210.667 131.667 214 135 M192 149 C196 153 200.333 153 205 149" fill="none" stroke="#1f242d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse id="GroomBlushL" cx="182" cy="144.5" rx="6" ry="3.5" fill="#d67b73" opacity="0.38"/>
+    <ellipse id="GroomBlushR" cx="215" cy="144.5" rx="6" ry="3.5" fill="#d67b73" opacity="0.38"/>
+    <path id="BrideDressBody" d="M78 206 C68 240 62 284 60 326 L166 326 C164 284 160 242 152 206 Z" fill="#fdfbf7" stroke="#1f242d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="BrideHijabOuter" d="M84 148 C80 116 95 98 118 98 C141 98 156 116 152 148 C150 172 155 190 162 206 C142 216 96 216 74 206 C81 190 86 172 84 148 Z" fill="#fdfbf7" stroke="#1f242d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="BrideFace" d="M118 110 C101 110 89 125 89 144 C89 164 102 178 118 178 C134 178 147 164 147 144 C147 125 135 110 118 110 Z" fill="#fdfbf7" stroke="#1f242d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="BrideHijabFolds" d="M88 182 C104 196 132 196 150 182 M94 195 C110 205 130 205 144 196" fill="none" stroke="#666e7a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="BrideExpression" d="M103 142 C106.333 138.667 109.667 138.667 113 142 M123 142 C126.333 138.667 129.667 138.667 133 142 M112 155 C116 159 120 159 124 155" fill="none" stroke="#1f242d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse id="BrideBlushL" cx="102.5" cy="152" rx="6.5" ry="4" fill="#d67b73" opacity="0.5"/>
+    <ellipse id="BrideBlushR" cx="133.5" cy="152" rx="6.5" ry="4" fill="#d67b73" opacity="0.5"/>
+    <path id="BouquetWrapStems" d="M102 252 L120 226 M112 256 L132 230 M122 258 L142 238 M96 250 C106 270 124 274 142 258 M108 264 L102 280 M122 266 L128 282" fill="none" stroke="#6f8e78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="BouquetFlowerMain" d="M122 214 C126 208 134 212 130 218 C138 218 138 228 130 228 C134 234 126 238 122 232 C118 238 110 234 114 228 C106 228 106 218 114 218 C110 212 118 208 122 214 Z" fill="#fdfbf7" stroke="#1f242d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle id="BouquetFlowerMainCore" cx="122" cy="223" r="3.5" fill="#f6e5b2"/>
+    <path id="BouquetFlowerRight" d="M142 226 C145 221 151 224 148 229 C154 229 154 237 148 237 C151 242 145 245 142 240 C139 245 133 242 136 237 C130 237 130 229 136 229 C133 224 139 221 142 226 Z" fill="#fdfbf7" stroke="#1f242d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle id="BouquetFlowerRightCore" cx="142" cy="233" r="3" fill="#d67b73"/>
+    <path id="FloatingHeart" d="M156 58 C156 48 144 43 139 51 C134 59 146 69 156 77 C166 69 178 59 173 51 C168 43 156 48 156 58 Z" fill="#d67b73" stroke="#1f242d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="DoodleSparkles" d="M54 88 L58 78 L62 88 L72 92 L62 96 L58 106 L54 96 L44 92 Z M256 68 L259 60 L262 68 L270 71 L262 74 L259 82 L256 74 L248 71 Z" fill="#f6e5b2" stroke="#1f242d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="GroundSketchLine" d="M44 328 C121.333 324.667 198.667 324.667 276 328" fill="none" stroke="#1f242d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

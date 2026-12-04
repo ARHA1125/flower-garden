@@ -71,7 +71,7 @@ export default function GiftSection({
     <section
       id="chapter-gift"
       data-chapter-id="gift"
-      className="chapter-surface story-perspective relative overflow-x-clip px-5 py-24 sm:px-8 sm:py-32 lg:px-16"
+      className="chapter-surface relative overflow-x-clip px-4 py-16 sm:px-8 sm:py-28 lg:px-16 lg:py-32"
       style={{
         background:
           "linear-gradient(180deg, color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg-alt) 86%, transparent) 100%)",
@@ -97,7 +97,8 @@ export default function GiftSection({
             align="left"
           />
           <p
-            data-stagger-item
+            data-reveal="card"
+            data-reveal-delay="100"
             className="font-body mt-6 text-sm leading-relaxed sm:text-base"
             style={{ color: "var(--ink-muted)" }}
           >
@@ -111,6 +112,7 @@ export default function GiftSection({
             src={`${TEMPLATE_ASSET_BASE}/wqt9M.svg`}
             alt=""
             aria-hidden="true"
+            data-motion="depth"
             data-depth="-14"
             width={280}
             height={153}
@@ -121,7 +123,12 @@ export default function GiftSection({
 
         <div className="space-y-5 lg:col-span-7">
           {gifts.map((gift, index) => (
-            <div key={index} data-slip-card>
+            <div
+              key={index}
+              data-reveal="slip"
+              data-reveal-side={index % 2 === 0 ? "left" : "right"}
+              data-reveal-delay={String(index * 110)}
+            >
               <div
                 className="rounded-xl p-6 shadow-sm"
                 style={{

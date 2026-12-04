@@ -19,11 +19,9 @@ export default function ChapterFolio({
   const isDark = tone === "dark";
 
   return (
-    <div
-      data-reveal-group
-      className={isLeft ? "text-left" : "text-center"}
-    >
+    <div className={isLeft ? "text-left" : "text-center"}>
       <div
+        data-reveal="fade"
         className={`flex items-center gap-3 ${
           isLeft ? "justify-start" : "justify-center"
         }`}
@@ -55,7 +53,8 @@ export default function ChapterFolio({
 
       <div className="mt-3 overflow-hidden">
         <h2
-          data-reveal-mask
+          data-reveal="mask"
+          data-reveal-delay="80"
           className="display-heading font-semibold"
           style={{
             fontSize: "clamp(2.15rem, 5vw, 3.75rem)",

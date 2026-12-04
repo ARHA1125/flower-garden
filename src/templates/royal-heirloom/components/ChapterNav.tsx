@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Play, Pause, BookOpen, X } from "lucide-react";
+import { useState, useEffect, type RefObject } from "react";
+import { Play, Pause, BookOpen, X, Wind } from "lucide-react";
 import type {
   StoryChapter,
   StoryStationKey,
@@ -10,21 +10,23 @@ import type {
 interface ChapterNavProps {
   chapters: StoryChapter[];
   activeId: StoryStationKey;
-  progress?: number;
+  progressBarRef?: RefObject<HTMLDivElement | null>;
   isAutoPlaying: boolean;
-  reducedMotion: boolean;
+  calmMotion: boolean;
   onSelectChapter: (id: StoryStationKey) => void;
   onToggleAutoPlay: () => void;
+  onToggleCalmMotion: () => void;
 }
 
 export default function ChapterNav({
   chapters,
   activeId,
-  progress,
+  progressBarRef,
   isAutoPlaying,
-  reducedMotion,
+  calmMotion,
   onSelectChapter,
   onToggleAutoPlay,
+  onToggleCalmMotion,
 }: ChapterNavProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -33,8 +35,6 @@ export default function ChapterNav({
     chapters.findIndex((c) => c.id === activeId)
   );
   const activeChapter = chapters[activeIndex] ?? chapters[0];
-  const clampedProgress =
-    typeof progress === "number" ? Math.max(0, Math.min(1, progress)) : null;
   const chapterRailProgress =
     chapters.length > 1 ? activeIndex / (chapters.length - 1) : 0;
 
@@ -62,13 +62,11 @@ export default function ChapterNav({
         }}
       >
         <div
+          ref={progressBarRef}
           className="h-full w-full origin-left will-change-transform"
           style={{
             backgroundColor: "var(--primary)",
-            transform:
-              clampedProgress !== null
-                ? `scaleX(${clampedProgress})`
-                : "scaleX(var(--story-progress, 0))",
+            transform: "scaleX(0)",
           }}
         />
       </div>
@@ -196,12 +194,12 @@ export default function ChapterNav({
           })}
         </div>
 
-        {!reducedMotion && (
+        <div className="pointer-events-auto flex flex-col items-end gap-2">
           <button
             type="button"
             onClick={onToggleAutoPlay}
             aria-pressed={isAutoPlaying}
-            className="pointer-events-auto inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 font-body text-xs font-medium shadow-sm transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 font-body text-xs font-medium shadow-sm transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
             style={{
               backgroundColor: isAutoPlaying
                 ? "var(--cover-bg-mid)"
@@ -224,16 +222,35 @@ export default function ChapterNav({
               </>
             )}
           </button>
-        )}
+
+          <button
+            type="button"
+            onClick={onToggleCalmMotion}
+            aria-pressed={calmMotion}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full px-3.5 py-1.5 font-body text-xs font-medium shadow-sm transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
+            style={{
+              backgroundColor: calmMotion
+                ? "var(--cover-bg-mid)"
+                : "var(--surface-elevated)",
+              color: calmMotion ? "var(--cover-text)" : "var(--ink-muted)",
+              border: `1px solid ${
+                calmMotion ? "var(--primary-light)" : "var(--border-hairline)"
+              }`,
+            }}
+          >
+            <Wind className="h-3.5 w-3.5" aria-hidden="true" />
+            {calmMotion ? "Gerak Tenang" : "Gerak Penuh"}
+          </button>
+        </div>
       </nav>
 
-      <div className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-4 z-40 flex items-center gap-2 lg:hidden">
+      <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-3 z-40 flex max-w-[calc(100vw-5.25rem)] items-center gap-1.5 sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:left-4 sm:gap-2 lg:hidden">
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
           aria-expanded={drawerOpen}
           aria-controls="mobile-chapter-drawer"
-          className="inline-flex min-h-[44px] items-center gap-2.5 rounded-full px-4 py-2 shadow-md transition-transform active:scale-[0.98]"
+          className="inline-flex min-h-[44px] min-w-0 items-center gap-2 rounded-full px-3 py-2 shadow-md transition-transform active:scale-[0.98] sm:gap-2.5 sm:px-4"
           style={{
             backgroundColor: "var(--cover-bg-mid)",
             color: "var(--cover-text)",
@@ -248,35 +265,52 @@ export default function ChapterNav({
           <span className="font-display text-xs font-semibold tabular-nums" style={{ color: "var(--primary-light)" }}>
             {activeChapter?.number}
           </span>
-          <span className="font-body text-xs font-medium max-w-[110px] truncate">
+          <span className="font-body max-w-[82px] truncate text-xs font-medium sm:max-w-[130px]">
             {activeChapter?.title}
           </span>
         </button>
 
-        {!reducedMotion && (
-          <button
-            type="button"
-            onClick={onToggleAutoPlay}
-            aria-pressed={isAutoPlaying}
-            aria-label={isAutoPlaying ? "Jeda cerita otomatis" : "Putar cerita otomatis"}
-            className="flex h-11 w-11 items-center justify-center rounded-full shadow-md transition-transform active:scale-[0.96]"
-            style={{
-              backgroundColor: isAutoPlaying
-                ? "var(--primary-dark)"
-                : "color-mix(in srgb, var(--bg) 95%, #ffffff)",
-              color: isAutoPlaying ? "#ffffff" : "var(--ink-strong)",
-              border: `1px solid ${
-                isAutoPlaying ? "var(--primary-light)" : "var(--border-strong)"
-              }`,
-            }}
-          >
-            {isAutoPlaying ? (
-              <Pause className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Play className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onToggleAutoPlay}
+          aria-pressed={isAutoPlaying}
+          aria-label={isAutoPlaying ? "Jeda cerita otomatis" : "Putar cerita otomatis"}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-md transition-transform active:scale-[0.96]"
+          style={{
+            backgroundColor: isAutoPlaying
+              ? "var(--primary-dark)"
+              : "color-mix(in srgb, var(--bg) 95%, #ffffff)",
+            color: isAutoPlaying ? "#ffffff" : "var(--ink-strong)",
+            border: `1px solid ${
+              isAutoPlaying ? "var(--primary-light)" : "var(--border-strong)"
+            }`,
+          }}
+        >
+          {isAutoPlaying ? (
+            <Pause className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Play className="h-4 w-4" aria-hidden="true" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleCalmMotion}
+          aria-pressed={calmMotion}
+          aria-label={calmMotion ? "Aktifkan gerak penuh" : "Aktifkan mode gerak tenang"}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-md transition-transform active:scale-[0.96]"
+          style={{
+            backgroundColor: calmMotion
+              ? "var(--cover-bg-mid)"
+              : "color-mix(in srgb, var(--bg) 95%, #ffffff)",
+            color: calmMotion ? "var(--cover-text)" : "var(--ink-strong)",
+            border: `1px solid ${
+              calmMotion ? "var(--primary-light)" : "var(--border-strong)"
+            }`,
+          }}
+        >
+          <Wind className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
 
       {drawerOpen && (

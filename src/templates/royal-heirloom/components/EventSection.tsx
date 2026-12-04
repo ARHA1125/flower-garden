@@ -40,7 +40,8 @@ function EventTimelineBlock({
 
   return (
     <article
-      data-bifold-card={side}
+      data-reveal="bifold"
+      data-reveal-delay={side === "right" ? "140" : "0"}
       className={`relative rounded-2xl p-6 sm:p-9 ${
         side === "right" ? "md:mt-16" : ""
       }`}
@@ -177,7 +178,7 @@ export default function EventSection({
     <section
       id="chapter-events"
       data-chapter-id="events"
-      className="chapter-surface story-perspective relative overflow-x-clip px-5 py-24 sm:px-8 sm:py-32 lg:px-16"
+      className="chapter-surface relative overflow-x-clip px-4 py-16 sm:px-8 sm:py-28 lg:px-16 lg:py-32"
       style={{
         backgroundColor: "color-mix(in srgb, var(--bg) 78%, transparent)",
       }}
@@ -197,7 +198,8 @@ export default function EventSection({
         src={`${TEMPLATE_ASSET_BASE}/zWi0a.svg`}
         alt=""
         aria-hidden="true"
-        data-arch-parallax="outer"
+        data-motion="arch-expand"
+        data-motion-centered="true"
         width={240}
         height={296}
         loading="lazy"
@@ -208,7 +210,8 @@ export default function EventSection({
         src={`${TEMPLATE_ASSET_BASE}/zWi0a.svg`}
         alt=""
         aria-hidden="true"
-        data-arch-parallax="inner"
+        data-motion="arch-expand"
+        data-motion-centered="true"
         width={240}
         height={296}
         loading="lazy"
@@ -226,7 +229,8 @@ export default function EventSection({
         <div className="relative mt-12 md:mt-16">
           <div
             aria-hidden="true"
-            data-timeline-spine
+            data-motion="timeline-spine"
+            data-motion-centered="true"
             className="pointer-events-none absolute bottom-8 left-1/2 top-8 hidden w-px origin-top -translate-x-1/2 md:block"
             style={{ backgroundColor: "var(--border-strong)" }}
           />

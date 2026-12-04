@@ -13,6 +13,11 @@ export default function DevTemplateShortcut() {
   const [open, setOpen] = useState(false);
 
   const inTemplate = pathname.startsWith("/templates/");
+  const activeTemplate = TEMPLATE_REGISTRY.find(
+    (tpl) => tpl.route === pathname
+  );
+  const showQuickPresets =
+    inTemplate && (!activeTemplate || activeTemplate.presets.length > 1);
 
   return (
     <div className="fixed right-3 top-3 z-[60] font-sans text-xs">
@@ -72,7 +77,7 @@ export default function DevTemplateShortcut() {
             })}
           </div>
 
-          {inTemplate && (
+          {showQuickPresets && (
             <div className="mt-3 border-t border-stone-800 pt-2.5">
               <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-stone-400">
                 Quick Theme Preset

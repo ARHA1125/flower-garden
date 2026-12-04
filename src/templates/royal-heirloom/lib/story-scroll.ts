@@ -16,26 +16,37 @@ export interface StoryChapter {
   subtitle: string;
 }
 
+export interface ChapterScrollAnchor {
+  id: StoryStationKey;
+  anchorP: number;
+  startP: number;
+  endP: number;
+}
+
 export interface StoryScrollState {
   globalProgress: number;
+  smoothProgress: number;
   activeIndex: number;
   activeId: StoryStationKey;
   chapterProgress: number;
   velocity: number;
   reducedMotion: boolean;
+  chapterAnchors: ChapterScrollAnchor[];
 }
 
 /**
- * Mutable scroll state updated by GSAP ScrollTrigger / Lenis
- * and read directly inside Three.js useFrame at 60fps without React re-renders.
+ * Mutable scroll state updated by a single rAF scroll tracker
+ * and read directly inside Three.js at 60fps without React re-renders.
  */
 export const storyScrollState: StoryScrollState = {
   globalProgress: 0,
+  smoothProgress: 0,
   activeIndex: 0,
   activeId: "opening",
   chapterProgress: 0,
   velocity: 0,
   reducedMotion: false,
+  chapterAnchors: [],
 };
 
 export interface LiveThemePalette {

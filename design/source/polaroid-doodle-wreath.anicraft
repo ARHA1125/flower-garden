@@ -1,0 +1,538 @@
+{
+  "format": "anicraft",
+  "version": 3,
+  "generator": "AniCraft 0.3.0",
+  "paths": [
+    "M80 18C115 16 144 45 142 81C141 116 114 143 80 142C46 143 18 115 19 80C19 44 45 19 80 18Z",
+    "M80 24C110 23 137 49 136 81C135 111 111 136 80 135C50 136 25 110 25 80C26 49 49 25 80 24Z",
+    "M26 62C14 54 14 40 28 38C36 45 34 55 26 62ZM22 92C10 88 12 72 26 72C33 79 30 89 22 92ZM34 118C22 118 22 104 34 100C42 106 41 116 34 118ZM134 62C146 54 146 40 132 38C124 45 126 55 134 62ZM138 92C150 88 148 72 134 72C127 79 130 89 138 92ZM126 118C138 118 138 104 126 100C118 106 119 116 126 118Z",
+    "M72 64C82 64 90 72 90 82C90 92 82 100 72 100C62 100 54 92 54 82C54 72 62 64 72 64Z",
+    "M88 64C98 64 106 72 106 82C106 92 98 100 88 100C78 100 70 92 70 82C70 72 78 64 88 64Z",
+    "M80 46C81 51 83 53 88 54C83 55 81 57 80 62C79 57 77 55 72 54C77 53 79 51 80 46Z",
+    "M80 132C80 127 72 124 72 130C72 135 80 140 80 140C80 140 88 135 88 130C88 124 80 127 80 132Z"
+  ],
+  "document": {
+    "stage": {
+      "width": 200,
+      "height": 200,
+      "fps": 24.0,
+      "background": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+      }
+    },
+    "scenes": [
+      {
+        "name": "Scene 1",
+        "timeline": {
+          "layers": [
+            {
+              "id": 1,
+              "name": "Layer 1",
+              "kind": "Normal",
+              "visible": true,
+              "locked": false,
+              "outline": false,
+              "color": {
+                "r": 0.30980393,
+                "g": 0.6392157,
+                "b": 1.0,
+                "a": 1.0
+              },
+              "keyframes": [
+                {
+                  "start": 0,
+                  "duration": 48,
+                  "elements": [
+                    {
+                      "id": 11,
+                      "name": "",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          100.0,
+                          99.5
+                        ]
+                      },
+                      "color": {
+                        "alpha": 1.0,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Symbol": {
+                          "symbol": 9,
+                          "loop_mode": "Loop",
+                          "first_frame": 0
+                        }
+                      }
+                    }
+                  ],
+                  "tween": null,
+                  "motion": {
+                    "target": 11,
+                    "tracks": [
+                      {
+                        "property": "scale_x",
+                        "keys": [
+                          {
+                            "frame": 0,
+                            "value": 100.0
+                          },
+                          {
+                            "frame": 12,
+                            "value": 104.0
+                          },
+                          {
+                            "frame": 24,
+                            "value": 100.0
+                          },
+                          {
+                            "frame": 36,
+                            "value": 103.0
+                          },
+                          {
+                            "frame": 47,
+                            "value": 100.0
+                          }
+                        ]
+                      },
+                      {
+                        "property": "scale_y",
+                        "keys": [
+                          {
+                            "frame": 0,
+                            "value": 100.0
+                          },
+                          {
+                            "frame": 12,
+                            "value": 104.0
+                          },
+                          {
+                            "frame": 24,
+                            "value": 100.0
+                          },
+                          {
+                            "frame": 36,
+                            "value": 103.0
+                          },
+                          {
+                            "frame": 47,
+                            "value": 100.0
+                          }
+                        ]
+                      },
+                      {
+                        "property": "rotation",
+                        "keys": [
+                          {
+                            "frame": 0,
+                            "value": 0.0
+                          },
+                          {
+                            "frame": 12,
+                            "value": 4.5
+                          },
+                          {
+                            "frame": 24,
+                            "value": 0.0
+                          },
+                          {
+                            "frame": 36,
+                            "value": -4.5
+                          },
+                          {
+                            "frame": 47,
+                            "value": 0.0
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "label": ""
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "library": [
+      {
+        "id": 9,
+        "name": "Tween 1",
+        "kind": "Graphic",
+        "timeline": {
+          "layers": [
+            {
+              "id": 10,
+              "name": "Layer 1",
+              "kind": "Normal",
+              "visible": true,
+              "locked": false,
+              "outline": false,
+              "color": {
+                "r": 0.30980393,
+                "g": 0.6392157,
+                "b": 1.0,
+                "a": 1.0
+              },
+              "keyframes": [
+                {
+                  "start": 0,
+                  "duration": 1,
+                  "elements": [
+                    {
+                      "id": 2,
+                      "name": "WreathOuterStem",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          -80.0,
+                          -79.5
+                        ]
+                      },
+                      "color": {
+                        "alpha": 1.0,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Shape": {
+                          "path": 0,
+                          "fill": null,
+                          "stroke": {
+                            "color": {
+                              "r": 0.15686275,
+                              "g": 0.14117648,
+                              "b": 0.1254902,
+                              "a": 1.0
+                            },
+                            "width": 1.6,
+                            "style": {
+                              "cap": "round",
+                              "join": "round",
+                              "miter_limit": 4.0
+                            }
+                          },
+                          "fill_rule": "NonZero"
+                        }
+                      }
+                    },
+                    {
+                      "id": 3,
+                      "name": "WreathInnerSketch",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          -80.0,
+                          -79.5
+                        ]
+                      },
+                      "color": {
+                        "alpha": 0.55,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Shape": {
+                          "path": 1,
+                          "fill": null,
+                          "stroke": {
+                            "color": {
+                              "r": 0.36862746,
+                              "g": 0.45490196,
+                              "b": 0.34509805,
+                              "a": 1.0
+                            },
+                            "width": 1.2,
+                            "style": {
+                              "cap": "round",
+                              "join": "round",
+                              "miter_limit": 4.0,
+                              "dash": {
+                                "kind": "dashed",
+                                "lengths": [
+                                  3.0,
+                                  4.0
+                                ],
+                                "offset": 0.0
+                              }
+                            }
+                          },
+                          "fill_rule": "NonZero"
+                        }
+                      }
+                    },
+                    {
+                      "id": 4,
+                      "name": "SageLeaves",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          -80.0,
+                          -79.5
+                        ]
+                      },
+                      "color": {
+                        "alpha": 0.85,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Shape": {
+                          "path": 2,
+                          "fill": {
+                            "Solid": {
+                              "r": 0.36862746,
+                              "g": 0.45490196,
+                              "b": 0.34509805,
+                              "a": 1.0
+                            }
+                          },
+                          "stroke": {
+                            "color": {
+                              "r": 0.15686275,
+                              "g": 0.14117648,
+                              "b": 0.1254902,
+                              "a": 1.0
+                            },
+                            "width": 1.3,
+                            "style": {
+                              "cap": "round",
+                              "join": "round",
+                              "miter_limit": 4.0
+                            }
+                          },
+                          "fill_rule": "NonZero"
+                        }
+                      }
+                    },
+                    {
+                      "id": 5,
+                      "name": "RingLeft",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          -80.0,
+                          -79.5
+                        ]
+                      },
+                      "color": {
+                        "alpha": 1.0,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Shape": {
+                          "path": 3,
+                          "fill": null,
+                          "stroke": {
+                            "color": {
+                              "r": 0.15686275,
+                              "g": 0.14117648,
+                              "b": 0.1254902,
+                              "a": 1.0
+                            },
+                            "width": 2.1,
+                            "style": {
+                              "cap": "round",
+                              "join": "round",
+                              "miter_limit": 4.0
+                            }
+                          },
+                          "fill_rule": "NonZero"
+                        }
+                      }
+                    },
+                    {
+                      "id": 6,
+                      "name": "RingRight",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          -80.0,
+                          -79.5
+                        ]
+                      },
+                      "color": {
+                        "alpha": 1.0,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Shape": {
+                          "path": 4,
+                          "fill": null,
+                          "stroke": {
+                            "color": {
+                              "r": 0.72156864,
+                              "g": 0.3647059,
+                              "b": 0.2627451,
+                              "a": 1.0
+                            },
+                            "width": 2.1,
+                            "style": {
+                              "cap": "round",
+                              "join": "round",
+                              "miter_limit": 4.0
+                            }
+                          },
+                          "fill_rule": "NonZero"
+                        }
+                      }
+                    },
+                    {
+                      "id": 7,
+                      "name": "CenterSparkle",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          -80.0,
+                          -79.5
+                        ]
+                      },
+                      "color": {
+                        "alpha": 1.0,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Shape": {
+                          "path": 5,
+                          "fill": {
+                            "Solid": {
+                              "r": 0.72156864,
+                              "g": 0.3647059,
+                              "b": 0.2627451,
+                              "a": 1.0
+                            }
+                          },
+                          "stroke": null,
+                          "fill_rule": "NonZero"
+                        }
+                      }
+                    },
+                    {
+                      "id": 8,
+                      "name": "BottomHeartBud",
+                      "transform": {
+                        "m": [
+                          1.0,
+                          0.0,
+                          0.0,
+                          1.0,
+                          -80.0,
+                          -79.5
+                        ]
+                      },
+                      "color": {
+                        "alpha": 1.0,
+                        "tint": {
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0,
+                          "a": 1.0
+                        },
+                        "tint_amount": 0.0
+                      },
+                      "kind": {
+                        "Shape": {
+                          "path": 6,
+                          "fill": {
+                            "Solid": {
+                              "r": 0.72156864,
+                              "g": 0.3647059,
+                              "b": 0.2627451,
+                              "a": 1.0
+                            }
+                          },
+                          "stroke": {
+                            "color": {
+                              "r": 0.15686275,
+                              "g": 0.14117648,
+                              "b": 0.1254902,
+                              "a": 1.0
+                            },
+                            "width": 1.2,
+                            "style": {
+                              "cap": "round",
+                              "join": "round",
+                              "miter_limit": 4.0
+                            }
+                          },
+                          "fill_rule": "NonZero"
+                        }
+                      }
+                    }
+                  ],
+                  "tween": null,
+                  "label": ""
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "next_id": 12
+  }
+}

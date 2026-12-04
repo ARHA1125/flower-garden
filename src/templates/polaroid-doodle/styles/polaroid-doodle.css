@@ -1,0 +1,2182 @@
+/* ==========================================================================
+   POLAROID DOODLE 3D — KOREAN MINIMALIST SCRAPBOOK & DOODLE INVITATION
+   Scoped under .template-polaroid-doodle so all other routes remain untouched.
+   Hallmark: Korean cotton stationery, fine-liner ink borders, Fraunces + Caveat,
+   3D folding envelope opening, scroll-drawn journey path, and GLSL 3D studio.
+   ========================================================================== */
+
+html.ks-scroll-locked,
+body.ks-scroll-locked {
+  overflow: hidden !important;
+  height: 100dvh;
+  touch-action: none;
+}
+
+.template-polaroid-doodle {
+  --ks-cotton: #fdfbf7;
+  --ks-paper: #fffdf9;
+  --ks-paper-glass: rgba(255, 253, 249, 0.92);
+  --ks-envelope: #f7f2e8;
+  --ks-sky: #dce7f5;
+  --ks-sky-deep: #8baad4;
+  --ks-butter: #f6e5b2;
+  --ks-blush: #f4dcd8;
+  --ks-sage-wash: #dde8df;
+  --ks-sage: #4a6b54;
+  --ks-coral: #c45950;
+  --ks-coral-soft: #d67b73;
+
+  --ks-ink: #1f242d;
+  --ks-ink-soft: #4e5663;
+  --ks-ink-line: rgba(31, 36, 45, 0.16);
+  --ks-ink-border: #1f242d;
+
+  --ks-shadow: 5px 5px 0 rgba(31, 36, 45, 0.08);
+  --ks-shadow-polaroid: 0 14px 30px rgba(31, 36, 45, 0.12),
+    4px 4px 0 rgba(31, 36, 45, 0.08);
+
+  --ks-font-display: var(--font-ks-display), "Fraunces", Georgia, serif;
+  --ks-font-hand: var(--font-ks-hand), "Caveat", cursive;
+  --ks-font-body: var(--font-ks-body), "Plus Jakarta Sans", system-ui, sans-serif;
+
+  position: relative;
+  min-height: 100dvh;
+  background-color: var(--ks-cotton);
+  color: var(--ks-ink);
+  font-family: var(--ks-font-body);
+  line-height: 1.65;
+  overflow-x: clip;
+}
+
+.template-polaroid-doodle *,
+.template-polaroid-doodle *::before,
+.template-polaroid-doodle *::after {
+  box-sizing: border-box;
+}
+
+.template-polaroid-doodle button {
+  cursor: pointer;
+}
+
+.template-polaroid-doodle button:focus-visible,
+.template-polaroid-doodle a:focus-visible,
+.template-polaroid-doodle input:focus-visible,
+.template-polaroid-doodle textarea:focus-visible {
+  outline: 2.5px solid var(--ks-coral);
+  outline-offset: 2px;
+}
+
+.ks-shell {
+  position: relative;
+  min-height: 100dvh;
+}
+
+.ks-skip-link {
+  position: fixed;
+  top: -80px;
+  left: 16px;
+  z-index: 120;
+  padding: 10px 16px;
+  background-color: var(--ks-ink);
+  color: var(--ks-cotton);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ks-skip-link:focus {
+  top: 16px;
+}
+
+.ks-audio-offscreen {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 200px;
+  height: 200px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ks-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.ks-icon-sm {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.ks-icon-xs {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.ks-img-cover {
+  object-fit: cover;
+}
+
+/* -----------------------------------------------------------
+   3D GLSL CROSS-HATCHED STUDIO STAGE
+----------------------------------------------------------- */
+.ks-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ks-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ks-stage--fallback {
+  background-color: var(--ks-cotton);
+  background-image: radial-gradient(
+    rgba(139, 170, 212, 0.35) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 26px 26px;
+}
+
+/* -----------------------------------------------------------
+   TYPOGRAPHY PRIMITIVES
+----------------------------------------------------------- */
+.ks-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ks-sage);
+}
+
+.ks-arabic {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.2vw, 1.48rem);
+  font-weight: 500;
+  color: var(--ks-ink);
+  line-height: 1.7;
+}
+
+.ks-salam {
+  margin: 0 0 8px;
+  font-family: var(--ks-font-display);
+  font-style: italic;
+  font-size: clamp(1.02rem, 1.8vw, 1.22rem);
+  color: var(--ks-coral);
+}
+
+.ks-heading {
+  margin: 6px 0 0;
+  font-family: var(--ks-font-display);
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ks-ink);
+}
+
+.ks-btn-ink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 11px 22px;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 999px;
+  background-color: var(--ks-ink);
+  color: var(--ks-cotton);
+  font-family: var(--ks-font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 rgba(31, 36, 45, 0.16);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ks-btn-ink:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background-color: #2f3745;
+  box-shadow: 5px 5px 0 rgba(31, 36, 45, 0.18);
+}
+
+.ks-btn-ink:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.ks-btn-ink--full {
+  width: 100%;
+}
+
+.ks-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 9px 18px;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 999px;
+  background-color: var(--ks-paper);
+  color: var(--ks-ink);
+  font-family: var(--ks-font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.ks-btn-outline:hover {
+  transform: translateY(-1px);
+  background-color: var(--ks-sky);
+}
+
+/* -----------------------------------------------------------
+   3D FOLDING KOREAN STATIONERY ENVELOPE OPENING GATE
+----------------------------------------------------------- */
+.ks-envelope-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: var(--ks-cotton);
+  background-image: radial-gradient(
+    rgba(139, 170, 212, 0.38) 1.25px,
+    transparent 1.25px
+  );
+  background-size: 24px 24px;
+  transition: opacity 0.55s ease 0.52s, visibility 0.55s ease 0.52s;
+}
+
+.ks-envelope-stage.is-opening {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ks-envelope-desk {
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.ks-envelope-bismillah {
+  margin: 0;
+  font-size: clamp(1.15rem, 3vw, 1.42rem);
+  color: var(--ks-ink);
+}
+
+.ks-envelope-wrap {
+  position: relative;
+  width: min(420px, 92vw);
+  padding-top: 42px;
+  perspective: 1200px;
+}
+
+/* Inner Polaroid slip tucked inside envelope pocket */
+.ks-envelope-letter {
+  position: absolute;
+  left: 50%;
+  top: 56px;
+  width: 78%;
+  transform: translateX(-50%) translateY(0);
+  z-index: 2;
+  background-color: #ffffff;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 6px;
+  padding: 12px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 8px 20px rgba(31, 36, 45, 0.1);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.16s,
+    opacity 0.5s ease 0.45s;
+}
+
+.ks-envelope-stage.is-opening .ks-envelope-letter {
+  transform: translateX(-50%) translateY(-108px) rotate(-1.5deg);
+}
+
+.ks-envelope-letter__photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: var(--ks-sky);
+}
+
+.ks-envelope-letter__names {
+  font-family: var(--ks-font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--ks-ink);
+}
+
+.ks-envelope-letter__date {
+  font-family: var(--ks-font-hand);
+  font-size: 1.05rem;
+  color: var(--ks-coral);
+}
+
+/* Main Envelope Pocket */
+.ks-envelope-body {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  min-height: 274px;
+  background-color: var(--ks-envelope);
+  border: 1.75px solid var(--ks-ink);
+  border-radius: 10px;
+  box-shadow: 8px 8px 0 rgba(31, 36, 45, 0.09);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 128px 24px 24px;
+  transform-style: preserve-3d;
+}
+
+.ks-envelope-postmark {
+  position: absolute;
+  bottom: 14px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ks-ink-soft);
+  opacity: 0.72;
+}
+
+.ks-envelope-pocket {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ks-envelope-eyebrow {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ks-sage);
+}
+
+.ks-envelope-couple {
+  margin: 0;
+  font-family: var(--ks-font-display);
+  font-size: clamp(2rem, 6vw, 2.55rem);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--ks-ink);
+}
+
+.ks-envelope-recipient {
+  margin-top: 6px;
+  padding: 7px 16px;
+  background-color: var(--ks-paper);
+  border: 1.25px dashed var(--ks-ink);
+  border-radius: 8px;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ks-envelope-recipient__label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ks-ink-soft);
+}
+
+.ks-envelope-recipient__name {
+  font-family: var(--ks-font-hand);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ks-ink);
+}
+
+/* 3D Hinged Triangular Flap */
+.ks-envelope-flap {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 146px;
+  z-index: 5;
+  transform-origin: top center;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  backface-visibility: visible;
+  pointer-events: none;
+}
+
+.ks-envelope-flap__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ks-envelope-stage.is-opening .ks-envelope-flap {
+  transform: rotateX(-174deg);
+  z-index: 1;
+}
+
+/* AniCraft Animated Wax Seal Button */
+.ks-envelope-seal {
+  position: absolute;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: 84px;
+  height: 84px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease;
+}
+
+.ks-envelope-seal:hover:not(:disabled) {
+  transform: translateX(-50%) scale(1.07);
+}
+
+.ks-envelope-stage.is-opening .ks-envelope-seal {
+  transform: translateX(-50%) scale(0.75) translateY(-28px);
+  opacity: 0;
+}
+
+.ks-envelope-seal__img {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 10px rgba(31, 36, 45, 0.16));
+}
+
+.ks-envelope-cta {
+  margin-top: 6px;
+}
+
+.ks-envelope-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ks-ink-soft);
+}
+
+/* -----------------------------------------------------------
+   MINIMAL KOREAN FLOATING CHROME (CORNER VINYL + BOTTOM PILL)
+----------------------------------------------------------- */
+.ks-corner-tools {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ks-vinyl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 5px 14px 5px 7px;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 999px;
+  background-color: rgba(255, 253, 249, 0.94);
+  color: var(--ks-ink);
+  font-family: var(--ks-font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 rgba(31, 36, 45, 0.1);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.ks-vinyl-pill:hover {
+  transform: translateY(-1px);
+  background-color: var(--ks-butter);
+}
+
+.ks-vinyl-pill__disc {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.ks-motion-dot {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 999px;
+  background-color: rgba(255, 253, 249, 0.94);
+  color: var(--ks-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 3px 3px 0 rgba(31, 36, 45, 0.1);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.ks-motion-dot[aria-pressed="true"] {
+  background-color: var(--ks-ink);
+  color: var(--ks-butter);
+}
+
+.ks-binder-nav {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(460px, calc(100vw - 24px));
+}
+
+.ks-binder-pill {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--ks-ink);
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 999px;
+  padding: 5px 6px 8px;
+  box-shadow: 0 12px 28px rgba(31, 36, 45, 0.24);
+}
+
+.ks-binder-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.ks-binder-tab {
+  min-height: 38px;
+  padding: 6px 4px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(253, 251, 247, 0.74);
+  font-family: var(--ks-font-body);
+  font-size: 0.76rem;
+  font-weight: 600;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.ks-binder-tab:hover {
+  color: var(--ks-cotton);
+}
+
+.ks-binder-tab.is-active {
+  background-color: var(--ks-butter);
+  color: var(--ks-ink);
+}
+
+.ks-binder-progress {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 3px;
+  height: 2.5px;
+  border-radius: 99px;
+  background-color: rgba(253, 251, 247, 0.18);
+  overflow: hidden;
+}
+
+.ks-binder-progress__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--ks-coral-soft);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* -----------------------------------------------------------
+   SCROLL-TRIGGERED REVEALS (data-revealed="true" SAFE)
+----------------------------------------------------------- */
+.template-polaroid-doodle [data-reveal] {
+  opacity: 0;
+  transition-property: opacity, transform;
+  transition-duration: 0.78s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--ks-delay, 0ms);
+}
+
+.template-polaroid-doodle [data-reveal="sketch-pop"] {
+  transform: translate3d(0, 26px, 0) scale(0.975);
+}
+
+.template-polaroid-doodle [data-reveal="slide-left"] {
+  transform: translate3d(-32px, 12px, 0);
+}
+
+.template-polaroid-doodle [data-reveal="slide-right"] {
+  transform: translate3d(32px, 12px, 0);
+}
+
+.template-polaroid-doodle [data-reveal="polaroid-swing"] {
+  transform: translate3d(0, 34px, 0) rotate(calc(var(--ks-tilt, 0deg) * 1.9))
+    scale(0.94);
+}
+
+.template-polaroid-doodle [data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.template-polaroid-doodle
+  [data-reveal="polaroid-swing"][data-revealed="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(var(--ks-tilt, 0deg)) scale(1);
+}
+
+/* -----------------------------------------------------------
+   MAIN LAYOUT & SHARED PHOTO WINDOW
+----------------------------------------------------------- */
+.ks-main {
+  position: relative;
+  z-index: 10;
+}
+
+.ks-section {
+  padding: clamp(56px, 8vh, 96px) clamp(16px, 4vw, 44px);
+  scroll-margin-top: 24px;
+}
+
+.ks-section--poster {
+  min-height: 100dvh;
+  padding-top: clamp(72px, 9vh, 92px);
+  padding-bottom: clamp(48px, 7vh, 72px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ks-container {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+}
+
+.ks-photo-win {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: var(--ks-sky);
+}
+
+.ks-photo-win__img {
+  object-fit: cover;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ks-photo-fallback,
+.ks-photo-fallback__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* -----------------------------------------------------------
+   SPREAD 01: KOREAN MINIMALIST ILLUSTRATION HERO POSTER
+----------------------------------------------------------- */
+.ks-poster-card {
+  width: min(1060px, 100%);
+  background-color: var(--ks-paper-glass);
+  border: 1.75px solid var(--ks-ink);
+  border-radius: 16px;
+  padding: clamp(26px, 4.5vw, 52px);
+  box-shadow: var(--ks-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.ks-poster-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ks-guest-sticker {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 16px;
+  background-color: var(--ks-butter);
+  border: 1.25px solid var(--ks-ink);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--ks-ink);
+}
+
+.ks-guest-sticker strong {
+  font-family: var(--ks-font-hand);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.ks-poster-stage {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr) minmax(0, 240px);
+  gap: clamp(18px, 3vw, 36px);
+  align-items: center;
+  margin: 8px 0;
+}
+
+.ks-poster-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ks-couple-doodle-wrap {
+  width: min(260px, 68vw);
+}
+
+.ks-couple-doodle {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ks-poster-title {
+  margin: 2px 0 0;
+  font-family: var(--ks-font-display);
+  font-size: clamp(2.45rem, 5.2vw, 4.2rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--ks-ink);
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.22em;
+}
+
+.ks-poster-amp {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ks-coral);
+}
+
+.ks-poster-date {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ks-coral);
+}
+
+.ks-poster-lead {
+  max-width: 56ch;
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ks-ink-soft);
+}
+
+.ks-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 20px;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 999px;
+  background-color: var(--ks-sky);
+  color: var(--ks-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.ks-scroll-cue:hover {
+  transform: translateY(2px);
+  background-color: var(--ks-butter);
+}
+
+/* Tactile Polaroid Print Card */
+.ks-polaroid {
+  position: relative;
+  margin: 0;
+  background-color: #ffffff;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 5px;
+  padding: 11px 11px 18px;
+  box-shadow: var(--ks-shadow-polaroid);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ks-washi-strip {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 106px;
+  height: auto;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ks-washi-strip--warm {
+  transform: translateX(-50%) rotate(3deg);
+  filter: hue-rotate(155deg) saturate(0.95);
+}
+
+.ks-polaroid__img {
+  aspect-ratio: 3 / 3.7;
+}
+
+.ks-polaroid__hand {
+  font-family: var(--ks-font-hand);
+  font-size: 1.24rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ks-ink);
+  text-align: center;
+}
+
+/* -----------------------------------------------------------
+   SPREAD 02: VERSE SLIP, MEDALLION PROFILES & SELF-DRAWING JOURNEY
+----------------------------------------------------------- */
+.ks-verse-slip {
+  max-width: 720px;
+  margin: 0 auto 48px;
+  background-color: var(--ks-paper-glass);
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 14px;
+  padding: clamp(24px, 3.8vw, 38px);
+  text-align: center;
+  box-shadow: var(--ks-shadow);
+}
+
+.ks-verse-quote {
+  margin: 10px 0 12px;
+  font-family: var(--ks-font-display);
+  font-style: italic;
+  font-size: clamp(1.06rem, 1.9vw, 1.3rem);
+  line-height: 1.65;
+  color: var(--ks-ink);
+}
+
+.ks-verse-ref {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background-color: var(--ks-sage-wash);
+  border: 1px solid var(--ks-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ks-ink);
+}
+
+.ks-medallion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 72px;
+}
+
+.ks-profile-slip {
+  background-color: var(--ks-paper-glass);
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 14px;
+  padding: 26px;
+  box-shadow: var(--ks-shadow);
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.ks-profile-slip--sky {
+  background-color: rgba(247, 250, 255, 0.94);
+}
+
+.ks-medallion-frame {
+  flex-shrink: 0;
+  width: 132px;
+  height: 132px;
+  padding: 6px;
+  border-radius: 999px;
+  border: 1.75px dashed var(--ks-coral);
+  background-color: var(--ks-blush);
+}
+
+.ks-medallion-frame--sky {
+  border-color: var(--ks-sky-deep);
+  background-color: var(--ks-sky);
+}
+
+.ks-medallion-photo {
+  border-radius: 999px;
+}
+
+.ks-profile-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.ks-profile-name {
+  margin: 0;
+  font-family: var(--ks-font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.18;
+  color: var(--ks-ink);
+}
+
+.ks-profile-parents {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ks-ink-soft);
+}
+
+.ks-profile-parents strong {
+  color: var(--ks-ink);
+}
+
+.ks-profile-bio {
+  margin: 4px 0 6px;
+  font-size: 0.88rem;
+  color: var(--ks-ink-soft);
+}
+
+.ks-handle-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: var(--ks-blush);
+  border: 1px solid var(--ks-ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ks-ink);
+}
+
+.ks-handle-tag--sky {
+  background-color: var(--ks-sky);
+}
+
+/* Self-Drawing Dashed Scrapbook Timeline */
+.ks-story-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.ks-journey-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding: 12px 0;
+  --pd-path-draw: 0;
+}
+
+.ks-journey-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110px;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ks-journey-line__ghost {
+  fill: none;
+  stroke: rgba(31, 36, 45, 0.14);
+  stroke-width: 2.2;
+  stroke-dasharray: 7 7;
+  stroke-linecap: round;
+}
+
+.ks-journey-line__ink {
+  fill: none;
+  stroke: var(--ks-coral);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--pd-path-draw, 0));
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+.ks-memory-row {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 310px) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: center;
+}
+
+.ks-memory-row--flip {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 310px);
+}
+
+.ks-memory-row--flip .ks-polaroid--memory {
+  order: 2;
+}
+
+.ks-memory-row--flip .ks-sticky-story {
+  order: 1;
+}
+
+.ks-memory-photo {
+  aspect-ratio: 4 / 4.4;
+}
+
+.ks-sticky-story {
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 14px;
+  padding: clamp(22px, 3vw, 32px);
+  box-shadow: var(--ks-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ks-sticky-story--butter {
+  background-color: rgba(252, 245, 224, 0.96);
+}
+
+.ks-sticky-story--sky {
+  background-color: rgba(236, 243, 252, 0.96);
+}
+
+.ks-sticky-story--blush {
+  background-color: rgba(251, 240, 238, 0.96);
+}
+
+.ks-sticky-story__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ks-step-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background-color: var(--ks-ink);
+  color: var(--ks-cotton);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.ks-sticky-story__title {
+  margin: 0;
+  font-family: var(--ks-font-display);
+  font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ks-ink);
+}
+
+.ks-sticky-story__body {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--ks-ink-soft);
+}
+
+/* -----------------------------------------------------------
+   SPREAD 03: KOREAN CALENDAR + PERFORATED TICKET STUB
+----------------------------------------------------------- */
+.ks-calendar-ticket-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 28px;
+  align-items: stretch;
+}
+
+.ks-calendar-sheet {
+  background-color: var(--ks-paper-glass);
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 16px;
+  padding: clamp(22px, 3vw, 32px);
+  box-shadow: var(--ks-shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.ks-calendar-sheet__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px dashed var(--ks-ink-line);
+}
+
+.ks-calendar-year {
+  margin: 2px 0 0;
+  font-family: var(--ks-font-display);
+  font-size: 2.2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ks-calendar-note {
+  font-family: var(--ks-font-hand);
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: var(--ks-coral);
+  transform: rotate(-3deg);
+}
+
+.ks-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+
+.ks-calendar-weekday {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ks-ink-soft);
+  padding-bottom: 6px;
+}
+
+.ks-calendar-cell {
+  position: relative;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ks-ink);
+}
+
+.ks-calendar-cell.is-wedding-day {
+  font-weight: 800;
+  color: var(--ks-coral);
+}
+
+.ks-calendar-ring {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+}
+
+.ks-mini-countdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--ks-ink-line);
+}
+
+.ks-mini-countdown__box {
+  background-color: var(--ks-sky);
+  border: 1.25px solid var(--ks-ink);
+  border-radius: 10px;
+  padding: 10px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ks-mini-countdown__box strong {
+  font-family: var(--ks-font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.ks-mini-countdown__box span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ks-ink-soft);
+}
+
+/* Buttercream Perforated Wedding Ticket Stub */
+.ks-ticket {
+  position: relative;
+  background-color: var(--ks-butter);
+  border: 1.75px solid var(--ks-ink);
+  border-radius: 16px;
+  box-shadow: var(--ks-shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.ks-ticket__main {
+  padding: clamp(22px, 3vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ks-ticket__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ks-ticket__code {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ks-coral);
+}
+
+.ks-ticket__date-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: var(--ks-ink);
+  color: var(--ks-cotton);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ks-ticket__venue {
+  margin: 0;
+  font-family: var(--ks-font-display);
+  font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ks-ink);
+}
+
+.ks-ticket__addr {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--ks-ink);
+}
+
+.ks-ticket__sessions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.ks-ticket-session {
+  background-color: var(--ks-paper);
+  border: 1.25px solid var(--ks-ink);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ks-ticket-session__tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ks-sage);
+}
+
+.ks-ticket-session h4 {
+  margin: 0;
+  font-family: var(--ks-font-display);
+  font-size: 1.18rem;
+  font-weight: 600;
+}
+
+.ks-ticket-session__time {
+  margin: 2px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ks-coral);
+}
+
+.ks-ticket-session__note {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--ks-ink-soft);
+}
+
+/* Ticket Tear Perforation + Side Semicircle Notches */
+.ks-ticket__perf {
+  position: relative;
+  height: 2px;
+  border-top: 2px dashed var(--ks-ink);
+  margin: 0 18px;
+}
+
+.ks-ticket__perf::before,
+.ks-ticket__perf::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background-color: var(--ks-cotton);
+  border: 1.75px solid var(--ks-ink);
+  transform: translateY(-50%);
+}
+
+.ks-ticket__perf::before {
+  left: -31px;
+}
+
+.ks-ticket__perf::after {
+  right: -31px;
+}
+
+.ks-ticket__stub {
+  padding: 20px clamp(22px, 3vw, 32px) 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ks-dress-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ks-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ks-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--ks-paper);
+  border: 1.25px solid var(--ks-ink);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.ks-swatch i {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ks-ink);
+}
+
+.ks-ticket__maps {
+  width: 100%;
+}
+
+/* -----------------------------------------------------------
+   SPREAD 04: INTERACTIVE POLAROID DECK & CONTACT STRIP
+----------------------------------------------------------- */
+.ks-gallery-banner {
+  background-color: rgba(220, 231, 245, 0.88);
+  border: 1.75px solid var(--ks-ink);
+  border-radius: 18px;
+  padding: clamp(24px, 4vw, 42px);
+  box-shadow: var(--ks-shadow);
+  margin-bottom: 32px;
+}
+
+.ks-gallery-banner__head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.ks-camera-doodle {
+  width: 96px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.ks-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 56px);
+  align-items: center;
+}
+
+.ks-deck-stage {
+  position: relative;
+  width: min(300px, 82vw);
+  height: 396px;
+  margin: 0 auto;
+}
+
+.ks-deck-card {
+  position: absolute;
+  inset: 0;
+  background-color: #ffffff;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 6px;
+  padding: 12px 12px 16px;
+  box-shadow: var(--ks-shadow-polaroid);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+  user-select: none;
+}
+
+.ks-deck-card.is-top {
+  cursor: pointer;
+}
+
+.ks-deck-card.is-top:hover {
+  box-shadow: 0 18px 34px rgba(31, 36, 45, 0.18),
+    5px 5px 0 rgba(31, 36, 45, 0.1);
+}
+
+.ks-deck-card__photo {
+  flex: 1;
+}
+
+.ks-deck-card__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.ks-deck-card__handwriting {
+  font-family: var(--ks-font-hand);
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ks-ink);
+}
+
+.ks-deck-card__meta {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ks-ink-soft);
+}
+
+.ks-deck-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.ks-deck-title {
+  margin: 6px 0 8px;
+  font-family: var(--ks-font-display);
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.ks-deck-note {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.92rem;
+  color: var(--ks-ink-soft);
+}
+
+.ks-deck-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ks-contact-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ks-contact-card {
+  background-color: #ffffff;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 6px;
+  padding: 9px 9px 14px;
+  box-shadow: var(--ks-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ks-contact-card:hover {
+  transform: translateY(-6px) rotate(0deg) !important;
+}
+
+.ks-contact-card__photo {
+  aspect-ratio: 3 / 3.5;
+}
+
+.ks-contact-card__cap {
+  font-family: var(--ks-font-hand);
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ks-ink);
+}
+
+/* -----------------------------------------------------------
+   SPREAD 05: FOLDED AMPLOP, POSTCARD RSVP & STICKY WISH BOARD
+----------------------------------------------------------- */
+.ks-rsvp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 28px;
+  align-items: start;
+  margin-bottom: 44px;
+}
+
+.ks-amplop-intro {
+  margin: 10px 0 22px;
+  font-size: 0.92rem;
+  color: var(--ks-ink-soft);
+}
+
+.ks-amplop-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ks-amplop-card {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 12px;
+  padding: 26px 20px 18px;
+  box-shadow: var(--ks-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.ks-amplop-card--sky {
+  background-color: rgba(235, 242, 252, 0.96);
+}
+
+.ks-amplop-card--butter {
+  background-color: rgba(251, 242, 214, 0.96);
+}
+
+.ks-amplop-card__flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  border-bottom: 1.25px dashed var(--ks-ink);
+  background-color: rgba(255, 255, 255, 0.55);
+}
+
+.ks-amplop-card__bank {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ks-sage);
+}
+
+.ks-amplop-card__num {
+  margin: 2px 0 0;
+  font-family: var(--ks-font-display);
+  font-size: 1.48rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ks-ink);
+}
+
+.ks-amplop-card__holder {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  color: var(--ks-ink-soft);
+}
+
+.ks-copy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1.25px solid var(--ks-ink);
+  border-radius: 999px;
+  background-color: var(--ks-paper);
+  color: var(--ks-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ks-copy-pill:hover {
+  background-color: var(--ks-ink);
+  color: var(--ks-cotton);
+}
+
+/* Postcard RSVP Form */
+.ks-postcard-form {
+  background-color: var(--ks-paper-glass);
+  border: 1.75px solid var(--ks-ink);
+  border-radius: 16px;
+  padding: clamp(22px, 3.2vw, 32px);
+  box-shadow: var(--ks-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ks-postcard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px dashed var(--ks-ink-line);
+}
+
+.ks-postcard-title {
+  margin: 3px 0 0;
+  font-family: var(--ks-font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+}
+
+.ks-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ks-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ks-ink-soft);
+}
+
+.ks-input,
+.ks-textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 10px;
+  background-color: var(--ks-cotton);
+  color: var(--ks-ink);
+  font-family: var(--ks-font-body);
+  font-size: 0.92rem;
+}
+
+.ks-textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+.ks-segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ks-segmented__btn {
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 10px;
+  background-color: var(--ks-cotton);
+  color: var(--ks-ink);
+  font-family: var(--ks-font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.ks-segmented__btn.is-selected {
+  background-color: var(--ks-ink);
+  color: var(--ks-butter);
+}
+
+.ks-stepper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(240px, 100%);
+  padding: 4px;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 999px;
+  background-color: var(--ks-cotton);
+}
+
+.ks-stepper__btn {
+  width: 38px;
+  height: 38px;
+  border: 1.25px solid var(--ks-ink);
+  border-radius: 999px;
+  background-color: var(--ks-sky);
+  color: var(--ks-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ks-stepper__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ks-stepper__val {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.ks-status {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.25px solid var(--ks-ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ks-status--success {
+  background-color: var(--ks-sage-wash);
+  color: var(--ks-ink);
+}
+
+.ks-status--error {
+  background-color: var(--ks-blush);
+  color: var(--ks-coral);
+}
+
+/* Sticky-Note Guestbook Board */
+.ks-wish-board {
+  background-color: var(--ks-paper-glass);
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 16px;
+  padding: clamp(22px, 3vw, 32px);
+  box-shadow: var(--ks-shadow);
+}
+
+.ks-wish-board__head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ks-coral);
+}
+
+.ks-sticky-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ks-sticky-note {
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 6px;
+  padding: 16px;
+  box-shadow: 4px 4px 0 rgba(31, 36, 45, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ks-sticky-note--butter {
+  background-color: var(--ks-butter);
+}
+
+.ks-sticky-note--sky {
+  background-color: var(--ks-sky);
+}
+
+.ks-sticky-note--blush {
+  background-color: var(--ks-blush);
+}
+
+.ks-sticky-note--sage {
+  background-color: var(--ks-sage-wash);
+}
+
+.ks-sticky-note__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ks-sticky-note__top strong {
+  font-size: 0.9rem;
+}
+
+.ks-sticky-note__badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--ks-paper);
+  border: 1px solid var(--ks-ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.ks-sticky-note__msg {
+  margin: 0;
+  font-family: var(--ks-font-hand);
+  font-size: 1.24rem;
+  line-height: 1.3;
+  color: var(--ks-ink);
+}
+
+/* -----------------------------------------------------------
+   FOOTER & LIGHTBOX
+----------------------------------------------------------- */
+.ks-footer {
+  padding: 24px 16px calc(108px + env(safe-area-inset-bottom, 0px));
+}
+
+.ks-footer-card {
+  width: min(620px, 100%);
+  margin: 0 auto;
+  background-color: var(--ks-paper-glass);
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 16px;
+  padding: 32px 24px;
+  text-align: center;
+  box-shadow: var(--ks-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ks-footer-doa {
+  margin: 0;
+  font-family: var(--ks-font-display);
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--ks-ink);
+}
+
+.ks-salam--footer {
+  margin: 4px 0 2px;
+}
+
+.ks-footer-couple {
+  margin: 4px 0 0;
+  font-family: var(--ks-font-display);
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.ks-footer-meta {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  color: var(--ks-ink-soft);
+}
+
+.ks-back-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1.25px solid var(--ks-ink);
+  border-radius: 999px;
+  background-color: var(--ks-sky);
+  color: var(--ks-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ks-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: rgba(31, 36, 45, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.ks-lightbox {
+  width: min(560px, 100%);
+  max-height: 92dvh;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border: 1.75px solid var(--ks-ink);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ks-lightbox__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ks-lightbox__title {
+  margin: 2px 0 0;
+  font-family: var(--ks-font-display);
+  font-size: 1.38rem;
+}
+
+.ks-close-btn {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--ks-ink);
+  border-radius: 999px;
+  background-color: var(--ks-cotton);
+  color: var(--ks-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ks-lightbox__frame {
+  width: 100%;
+  aspect-ratio: 3 / 3.6;
+  max-height: 56dvh;
+}
+
+.ks-lightbox__photo {
+  border-radius: 4px;
+}
+
+.ks-lightbox__hand {
+  margin: 0;
+  text-align: center;
+  font-family: var(--ks-font-hand);
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.ks-lightbox__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ks-lightbox__counter {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ks-ink-soft);
+}
+
+/* -----------------------------------------------------------
+   RESPONSIVE BREAKPOINTS (MOBILE-FIRST STATIONERY BEAUTY)
+----------------------------------------------------------- */
+@media (max-width: 960px) {
+  .ks-poster-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .ks-poster-center {
+    grid-column: 1 / -1;
+    order: -1;
+    margin-bottom: 10px;
+  }
+
+  .ks-medallion-grid,
+  .ks-calendar-ticket-grid,
+  .ks-rsvp-layout,
+  .ks-deck {
+    grid-template-columns: 1fr;
+  }
+
+  .ks-deck-controls {
+    align-items: center;
+    text-align: center;
+  }
+
+  .ks-deck-actions {
+    justify-content: center;
+  }
+
+  .ks-journey-line {
+    display: none;
+  }
+
+  .ks-memory-row,
+  .ks-memory-row--flip {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .ks-memory-row--flip .ks-polaroid--memory {
+    order: 0;
+  }
+
+  .ks-memory-row--flip .ks-sticky-story {
+    order: 1;
+  }
+
+  .ks-polaroid--memory {
+    width: min(320px, 88vw);
+    margin: 0 auto;
+  }
+
+  .ks-sticky-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ks-corner-tools {
+    top: 12px;
+    right: 12px;
+  }
+
+  .ks-vinyl-pill__text {
+    display: none;
+  }
+
+  .ks-vinyl-pill {
+    padding: 5px 10px 5px 6px;
+  }
+
+  .ks-section {
+    padding: 46px 14px;
+  }
+
+  .ks-section--poster {
+    padding-top: 68px;
+  }
+
+  .ks-poster-card {
+    padding: 22px 16px;
+  }
+
+  .ks-profile-slip {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .ks-profile-copy {
+    align-items: center;
+  }
+
+  .ks-ticket__sessions {
+    grid-template-columns: 1fr;
+  }
+
+  .ks-gallery-banner__head {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .ks-contact-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .ks-sticky-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ks-sticky-note {
+    transform: none !important;
+  }
+
+  .ks-binder-tab {
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ks-envelope-stage,
+  .ks-envelope-flap,
+  .ks-envelope-letter,
+  .ks-envelope-seal {
+    transition-duration: 0.16s !important;
+    transition-delay: 0s !important;
+  }
+
+  .template-polaroid-doodle [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .template-polaroid-doodle *,
+  .template-polaroid-doodle *::before,
+  .template-polaroid-doodle *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

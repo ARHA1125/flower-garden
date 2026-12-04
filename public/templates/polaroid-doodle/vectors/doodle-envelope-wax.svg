@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="140" height="140" viewBox="0 0 140 140">
+  <title>doodle-envelope-wax</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <polygon id="ScallopOuterStar" points="70,10 80.535,17.038 92.961,14.567 100.001,25.101 112.426,27.574 114.899,39.999 125.433,47.039 122.962,59.465 130,70 122.962,80.535 125.433,92.961 114.899,100.001 112.426,112.426 100.001,114.899 92.961,125.433 80.535,122.962 70,130 59.465,122.962 47.039,125.433 39.999,114.899 27.574,112.426 25.101,100.001 14.567,92.961 17.038,80.535 10,70 17.038,59.465 14.567,47.039 25.101,39.999 27.574,27.574 39.999,25.101 47.039,14.567 59.465,17.038" fill="#f6e5b2" stroke="#1f242d" stroke-width="2.1" stroke-miterlimit="10"/>
+    <path id="InnerStitchedCircle" d="M25 70 C25 45.147 45.147 25 70 25 C94.853 25 115 45.147 115 70 C115 94.853 94.853 115 70 115 C45.147 115 25 94.853 25 70 Z" fill="#fdfbf7" stroke="#d67b73" stroke-width="1.7" stroke-miterlimit="10" stroke-dasharray="4 4"/>
+    <circle id="RingLeft" cx="58" cy="74" r="16" fill="none" stroke="#1f242d" stroke-width="2.3" stroke-miterlimit="10"/>
+    <circle id="RingRight" cx="80" cy="74" r="16" fill="none" stroke="#d67b73" stroke-width="2.3" stroke-miterlimit="10"/>
+    <path id="SealHeartTop" d="M70 40 C70 34 62 31 59 36 C56 41 64 48 70 53 C76 48 84 41 81 36 C78 31 70 34 70 40 Z" fill="#d67b73" stroke="#1f242d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="SealLeafArc" d="M46 98 C62 103.333 78 103.333 94 98 M52 94 L48 100 M88 94 L92 100" fill="none" stroke="#6f8e78" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

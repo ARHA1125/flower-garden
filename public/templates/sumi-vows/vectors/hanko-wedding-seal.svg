@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128">
+  <title>hanko-wedding-seal</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path id="HankoOuterFill" d="M22 8 L106 8 C113.732 8 120 14.268 120 22 L120 106 C120 113.732 113.732 120 106 120 L22 120 C14.268 120 8 113.732 8 106 L8 22 C8 14.268 14.268 8 22 8 Z" fill="#b83b28"/>
+    <path id="HankoInnerFrame" d="M24 15 L104 15 C108.971 15 113 19.029 113 24 L113 104 C113 108.971 108.971 113 104 113 L24 113 C19.029 113 15 108.971 15 104 L15 24 C15 19.029 19.029 15 24 15 Z" fill="none" stroke="#fbf8f1" stroke-width="1.8" stroke-miterlimit="10"/>
+    <circle id="UnionRingLeft" cx="52" cy="64" r="21" fill="none" stroke="#fbf8f1" stroke-width="2.6" stroke-miterlimit="10"/>
+    <circle id="UnionRingRight" cx="76" cy="64" r="21" fill="none" stroke="#fbf8f1" stroke-width="2.6" stroke-miterlimit="10"/>
+    <path id="BlossomPetalTop" d="M64 26 C68 33 68 41 64 47 C60 41 60 33 64 26 Z" fill="#fbf8f1"/>
+    <path id="BlossomPetalBottom" d="M64 102 C68 95 68 87 64 81 C60 87 60 95 64 102 Z" fill="#fbf8f1"/>
+    <path id="LeafTopLeft" d="M45 36 C51 39 56 44 59 50 C52 48 47 43 45 36 Z" fill="#fbf8f1"/>
+    <path id="LeafTopRight" d="M83 36 C77 39 72 44 69 50 C76 48 81 43 83 36 Z" fill="#fbf8f1"/>
+    <path id="LeafBottomLeft" d="M45 92 C51 89 56 84 59 78 C52 80 47 85 45 92 Z" fill="#fbf8f1"/>
+    <path id="LeafBottomRight" d="M83 92 C77 89 72 84 69 78 C76 80 81 85 83 92 Z" fill="#fbf8f1"/>
+    <circle id="SealCenterDot" cx="64" cy="64" r="4" fill="#fbf8f1"/>
+  </g>
+</svg>

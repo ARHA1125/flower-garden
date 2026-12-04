@@ -21,15 +21,17 @@ export const THEMES: ThemeItem[] = [
   {
     id: 'tema-2',
     slug: 'tema-2',
-    title: 'Tema 2',
+    title: 'Sumi Vows 3D (Islami Modern)',
     previewImage: '/images/tema-2.jpg',
-    available: false,
+    demoUrl: '/templates/sumi-vows',
+    available: true,
   },
   {
     id: 'tema-3',
     slug: 'tema-3',
-    title: 'Tema 3',
-    previewImage: '/images/tema-3.jpg',
+    title: 'Polaroid Doodle 3D (Korean Minimalist)',
+    previewImage: '/templates/polaroid-doodle/images/polaroid-hero-graded.webp',
+    demoUrl: '/templates/polaroid-doodle',
     available: true,
   },
   {

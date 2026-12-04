@@ -413,7 +413,7 @@ export default function Cover({
       </div>
 
       <div
-        className="relative z-30 flex h-[100dvh] w-full flex-col items-center justify-between overflow-y-auto px-5 py-8 text-center sm:py-12"
+        className="relative z-30 flex h-[100dvh] w-full flex-col items-center justify-between overflow-y-auto px-4 py-6 text-center sm:px-5 sm:py-12"
         style={{
           opacity: isOpening ? 0 : 1,
           transition: "opacity 180ms ease-out",
@@ -451,9 +451,9 @@ export default function Cover({
           </div>
 
           <h1
-            className="display-heading mt-4 font-semibold"
+            className="display-heading mt-3 font-semibold sm:mt-4"
             style={{
-              fontSize: "clamp(2.4rem, 7.5vw, 5.25rem)",
+              fontSize: "clamp(2rem, 7.5vw, 5.25rem)",
               color: "var(--cover-text)",
             }}
           >
