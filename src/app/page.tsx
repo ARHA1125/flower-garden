@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { Great_Vibes } from 'next/font/google';
 
 // Font script untuk tulisan tangan logo "Jangmi Design" di kiri atas
@@ -18,9 +19,9 @@ interface ThemeItem {
 const THEMES: ThemeItem[] = [
   {
     id: '1',
-    title: 'Tema 1',
+    title: 'Royal Heirloom 3D (Premium)',
     previewImage: '/images/tema-1.jpg',
-    demoUrl: '#demo-tema-1',
+    demoUrl: '/templates/royal-heirloom',
     available: true,
   },
   {
@@ -151,12 +152,21 @@ export default function LandingPage() {
 
                 {/* Tombol Review */}
                 {theme.available ? (
-                  <a
-                    href={theme.demoUrl}
-                    className="w-full py-2.5 px-4 bg-stone-900 text-white text-xs font-medium tracking-[0.25em] uppercase rounded-lg hover:bg-stone-800 transition"
-                  >
-                    Review
-                  </a>
+                  theme.demoUrl.startsWith('/') ? (
+                    <Link
+                      href={theme.demoUrl}
+                      className="w-full py-2.5 px-4 bg-stone-900 text-white text-xs font-medium tracking-[0.25em] uppercase rounded-lg hover:bg-stone-800 transition"
+                    >
+                      Review
+                    </Link>
+                  ) : (
+                    <a
+                      href={theme.demoUrl}
+                      className="w-full py-2.5 px-4 bg-stone-900 text-white text-xs font-medium tracking-[0.25em] uppercase rounded-lg hover:bg-stone-800 transition"
+                    >
+                      Review
+                    </a>
+                  )
                 ) : (
                   <button
                     disabled

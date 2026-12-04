@@ -1,0 +1,225 @@
+/* Scoped theme tokens & utilities for the Royal Heirloom 3D premium template.
+   Isolated under .template-royal-heirloom so Flower Garden storefront pages remain unaffected. */
+
+.template-royal-heirloom {
+  --primary: #B8860B;
+  --primary-light: #D4A843;
+  --primary-dark: #8B6914;
+  --secondary: #7C8C6E;
+  --secondary-light: #9AAB8C;
+  --bg: #FEFCF6;
+  --bg-alt: #FAF3E0;
+  --bg-dark: #F0E6CC;
+  --text: #2C2C2C;
+  --text-light: #666666;
+  --cover-bg: #0a0a0a;
+  --cover-bg-mid: #1a1a1a;
+  --cover-text: #FFFFFF;
+  --particle: #D4A843;
+
+  --ink-strong: var(--text);
+  --ink-muted: var(--text-light);
+  --accent-ink: var(--primary-dark);
+  --cover-ink-muted: color-mix(in srgb, var(--cover-text) 78%, var(--cover-bg));
+  --cover-ink-subtle: color-mix(in srgb, var(--cover-text) 68%, var(--cover-bg));
+  --surface-paper: color-mix(in srgb, var(--bg) 82%, #ffffff);
+  --surface-elevated: color-mix(in srgb, var(--bg) 92%, #ffffff);
+  --border-hairline: color-mix(in srgb, var(--primary) 28%, transparent);
+  --border-strong: color-mix(in srgb, var(--primary-dark) 52%, transparent);
+
+  --font-playfair: var(--font-display);
+  --font-cormorant: var(--font-body);
+  --font-lora: var(--font-body);
+
+  color-scheme: light;
+  background-color: var(--bg);
+  color: var(--ink-strong);
+  font-family: var(--font-body), Georgia, serif;
+  overflow-x: clip;
+  min-height: 100dvh;
+}
+
+html:has(.template-royal-heirloom) {
+  overflow-x: clip;
+  scroll-behavior: auto;
+  background-color: var(--bg, #FEFCF6);
+}
+
+.template-royal-heirloom a[href],
+.template-royal-heirloom button:not(:disabled),
+.template-royal-heirloom summary,
+.template-royal-heirloom select:not(:disabled),
+.template-royal-heirloom label[for],
+.template-royal-heirloom [role="button"]:not([aria-disabled="true"]),
+.template-royal-heirloom [role="option"],
+.template-royal-heirloom [role="tab"] {
+  cursor: pointer;
+}
+
+.template-royal-heirloom button:disabled,
+.template-royal-heirloom [aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.template-royal-heirloom a:focus-visible,
+.template-royal-heirloom button:focus-visible,
+.template-royal-heirloom input:focus-visible,
+.template-royal-heirloom textarea:focus-visible,
+.template-royal-heirloom select:focus-visible,
+.template-royal-heirloom [role="button"]:focus-visible,
+.template-royal-heirloom [role="combobox"]:focus-visible,
+.template-royal-heirloom [role="option"]:focus-visible,
+.template-royal-heirloom [tabindex]:focus-visible {
+  outline: 2px solid var(--primary-dark);
+  outline-offset: 3px;
+}
+
+.template-royal-heirloom .surface-dark a:focus-visible,
+.template-royal-heirloom .surface-dark button:focus-visible,
+.template-royal-heirloom .surface-dark [role="button"]:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 3px;
+}
+
+.template-royal-heirloom .font-display {
+  font-family: var(--font-display), Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.template-royal-heirloom .font-body {
+  font-family: var(--font-body), Georgia, serif;
+}
+
+.template-royal-heirloom .display-heading {
+  font-family: var(--font-display), Georgia, serif;
+  font-optical-sizing: auto;
+  overflow-wrap: break-word;
+  min-width: 0;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+}
+
+.template-royal-heirloom .editorial-highlight {
+  position: relative;
+  display: inline-block;
+}
+
+.template-royal-heirloom .editorial-highlight::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.08em;
+  height: 0.14em;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--primary) 55%, transparent),
+    color-mix(in srgb, var(--primary-light) 25%, transparent)
+  );
+  z-index: -1;
+}
+
+.template-royal-heirloom .ornament-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.template-royal-heirloom .ornament-divider::before,
+.template-royal-heirloom .ornament-divider::after {
+  content: "";
+  height: 1px;
+  width: 64px;
+  background: linear-gradient(
+    to var(--direction, right),
+    var(--primary),
+    transparent
+  );
+}
+
+.template-royal-heirloom .ornament-divider::before {
+  --direction: right;
+}
+
+.template-royal-heirloom .ornament-divider::after {
+  --direction: left;
+}
+
+.template-royal-heirloom .story-perspective {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.template-royal-heirloom .chapter-surface {
+  position: relative;
+  z-index: 10;
+}
+
+.template-royal-heirloom .scrub-word {
+  display: inline-block;
+  color: var(--ink-strong);
+  opacity: 0.28;
+  transform: translateY(4px);
+}
+
+.template-royal-heirloom .scrub-word-dark {
+  color: var(--cover-text);
+  opacity: 0.24;
+}
+
+@keyframes rh-particle-float {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(-100vh) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+.template-royal-heirloom .particle {
+  position: fixed;
+  pointer-events: none;
+  animation: rh-particle-float linear infinite;
+}
+
+@keyframes rh-music-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+.template-royal-heirloom .music-pulse::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--primary);
+  animation: rh-music-pulse-ring 2.4s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .template-royal-heirloom .particle,
+  .template-royal-heirloom .music-pulse::before {
+    animation: none !important;
+  }
+
+  .template-royal-heirloom .scrub-word {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

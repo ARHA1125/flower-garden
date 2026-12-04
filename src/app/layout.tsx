@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import DevTemplateShortcut from "@/components/DevTemplateShortcut";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -41,6 +42,7 @@ export default function RootLayout({
     <html lang="en" style={{ colorScheme: "dark" }}>
       <body className={inter.className}>
         {children}
+        {process.env.NODE_ENV === "development" && <DevTemplateShortcut />}
         <Analytics />
       </body>
     </html>
