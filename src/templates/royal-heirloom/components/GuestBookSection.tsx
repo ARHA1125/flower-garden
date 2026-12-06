@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { createClient } from "@/templates/royal-heirloom/lib/supabase/client";
+import { apiFetch } from "@/lib/api";
 import type { GuestMessage } from "@/templates/royal-heirloom/lib/types";
 import { Send, MessageCircle, AlertCircle } from "lucide-react";
 import ChapterFolio from "./ChapterFolio";
@@ -17,8 +17,6 @@ export default function GuestBookSection({
   initialMessages,
   chapterNumber = "09",
 }: Props) {
-  const supabase = createClient();
-
   const [messages, setMessages] = useState<GuestMessage[]>(initialMessages);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
@@ -37,29 +35,30 @@ export default function GuestBookSection({
   }, []);
 
   useEffect(() => {
-    const channel = supabase
-      .channel(`guest-messages-${invitationId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "guest_messages",
-          filter: `invitation_id=eq.${invitationId}`,
-        },
-        (payload: { new: Record<string, unknown> }) => {
-          const newMsg = payload.new as unknown as GuestMessage;
-          if (newMsg.is_visible) {
-            setMessages((prev) => [newMsg, ...prev]);
-          }
-        }
-      )
-      .subscribe();
+    if (!invitationId) return;
+    let cancelled = false;
 
-    return () => {
-      supabase.removeChannel(channel);
+    const refreshMessages = async () => {
+      try {
+        const res = await apiFetch(
+          `/api/guestbook?invitationId=${encodeURIComponent(invitationId)}`
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as { messages?: GuestMessage[] };
+        if (!cancelled && Array.isArray(data.messages)) {
+          setMessages(data.messages);
+        }
+      } catch {
+        // Ignore transient polling failures
+      }
     };
-  }, [invitationId, supabase]);
+
+    const interval = window.setInterval(refreshMessages, 15000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [invitationId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,19 +70,36 @@ export default function GuestBookSection({
     setErrorMsg(null);
     setSending(true);
 
-    const { error } = await supabase.from("guest_messages").insert({
-      invitation_id: invitationId,
-      name: name.trim(),
-      message: message.trim(),
-    });
+    try {
+      const res = await apiFetch("/api/guestbook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          invitation_id: invitationId,
+          name: name.trim(),
+          message: message.trim(),
+        }),
+      });
 
-    if (error) {
+      if (!res.ok) {
+        setErrorMsg("Gagal mengirim ucapan. Silakan coba kembali.");
+      } else {
+        const data = (await res.json()) as { message?: GuestMessage };
+        if (data.message) {
+          setMessages((prev) =>
+            prev.some((m) => m.id === data.message!.id)
+              ? prev
+              : [data.message!, ...prev]
+          );
+        }
+        setName("");
+        setMessage("");
+      }
+    } catch {
       setErrorMsg("Gagal mengirim ucapan. Silakan coba kembali.");
-    } else {
-      setName("");
-      setMessage("");
+    } finally {
+      setSending(false);
     }
-    setSending(false);
   };
 
   const timeAgo = (dateStr: string) => {

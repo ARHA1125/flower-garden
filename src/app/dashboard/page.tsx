@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as XLSX from 'xlsx';
-import { createClient } from '@/lib/supabase/client';
+import { apiFetch } from '@/lib/api';
 
 interface Invitation {
   id: string;
@@ -27,7 +27,6 @@ interface Guest {
 
 export default function DashboardPage() {
   const router = useRouter();
-  const supabase = useMemo(() => createClient(), []);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -39,51 +38,58 @@ export default function DashboardPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const fetchGuests = useCallback(async (invitationId: string) => {
-    const { data, error } = await supabase
-      .from('guests')
-      .select('*')
-      .eq('invitation_id', invitationId)
-      .order('created_at', { ascending: false });
+    try {
+      const res = await apiFetch(`/api/guests?invitationId=${encodeURIComponent(invitationId)}`);
+      const payload = (await res.json()) as { guests?: Guest[]; error?: string };
 
-    if (error) {
-      console.error('Supabase Error:', error);
-      alert(`Error Database: ${error.message}`);
-    } else {
-      setGuests(data);
+      if (!res.ok) {
+        console.error('Database Error:', payload.error);
+        alert(`Error Database: ${payload.error || 'Gagal memuat tamu.'}`);
+      } else {
+        setGuests(payload.guests ?? []);
+      }
+    } catch (err) {
+      console.error('Fetch Guests Error:', err);
+      alert('Gagal terhubung ke server.');
     }
-  }, [supabase]);
+  }, []);
 
   // Ambil data user, undangan, dan daftar tamu saat halaman dibuka
   useEffect(() => {
     const loadDashboardData = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        router.push('/login');
-        return;
-      }
+      try {
+        const authRes = await apiFetch('/api/auth/me');
+        if (!authRes.ok) {
+          router.push('/login');
+          return;
+        }
 
-      // Ambil data undangan milik user yang sedang login
-      const { data: invData, error: invError } = await supabase
-        .from('invitations')
-        .select('*')
-        .eq('user_id', user.id)
-        .limit(1)
-        .maybeSingle();
+        // Ambil data undangan milik user yang sedang login
+        const invRes = await apiFetch('/api/invitations');
+        const invPayload = (await invRes.json()) as {
+          invitation?: Invitation | null;
+          error?: string;
+        };
 
-      if (invError) {
-        console.error('Supabase Error:', invError);
-        alert(`Error Database: ${invError.message}`);
-      }
+        if (!invRes.ok) {
+          console.error('Database Error:', invPayload.error);
+          alert(`Error Database: ${invPayload.error || 'Gagal memuat undangan.'}`);
+        }
 
-      if (invData) {
-        setInvitation(invData);
-        fetchGuests(invData.id);
+        if (invPayload.invitation) {
+          setInvitation(invPayload.invitation);
+          await fetchGuests(invPayload.invitation.id);
+        }
+      } catch (err) {
+        console.error('Dashboard Load Error:', err);
+        alert('Gagal memuat data dashboard.');
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     loadDashboardData();
-  }, [router, supabase, fetchGuests]);
+  }, [router, fetchGuests]);
 
   // Simpan perubahan form Edit Undangan
   const handleSaveInvitation = async (e: React.FormEvent) => {
@@ -93,20 +99,32 @@ export default function DashboardPage() {
     setSaving(true);
     setMessage(null);
 
-    const { error } = await supabase
-      .from('invitations')
-      .update({
-        groom_name: invitation.groom_name,
-        bride_name: invitation.bride_name,
-        event_date: invitation.event_date,
-        event_time: invitation.event_time,
-        location: invitation.location,
-        maps_url: invitation.maps_url,
-      })
-      .eq('id', invitation.id);
+    try {
+      const res = await apiFetch('/api/invitations', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: invitation.id,
+          groom_name: invitation.groom_name,
+          bride_name: invitation.bride_name,
+          event_date: invitation.event_date,
+          event_time: invitation.event_time,
+          location: invitation.location,
+          maps_url: invitation.maps_url,
+        }),
+      });
+      const payload = (await res.json().catch(() => null)) as { error?: string } | null;
 
-    setSaving(false);
-    setMessage(error ? `Gagal menyimpan: ${error.message}` : 'Perubahan undangan berhasil disimpan!');
+      setMessage(
+        !res.ok
+          ? `Gagal menyimpan: ${payload?.error || 'Terjadi kesalahan.'}`
+          : 'Perubahan undangan berhasil disimpan!'
+      );
+    } catch {
+      setMessage('Gagal menyimpan: Koneksi terganggu.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   // Download template Excel kosong untuk klien
@@ -153,12 +171,24 @@ export default function DashboardPage() {
         return;
       }
 
-      const { error } = await supabase.from('guests').insert(newGuests);
-      if (error) {
-        alert(`Gagal impor: ${error.message}`);
-      } else {
-        fetchGuests(invitation.id);
-        setMessage(`Berhasil menambahkan ${newGuests.length} tamu dari Excel!`);
+      try {
+        const res = await apiFetch('/api/guests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            invitationId: invitation.id,
+            guests: newGuests,
+          }),
+        });
+        const payload = (await res.json().catch(() => null)) as { error?: string } | null;
+        if (!res.ok) {
+          alert(`Gagal impor: ${payload?.error || 'Terjadi kesalahan.'}`);
+        } else {
+          fetchGuests(invitation.id);
+          setMessage(`Berhasil menambahkan ${newGuests.length} tamu dari Excel!`);
+        }
+      } catch {
+        alert('Gagal impor: Koneksi terganggu.');
       }
     };
     reader.readAsArrayBuffer(file);
@@ -179,7 +209,7 @@ export default function DashboardPage() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    await apiFetch('/api/auth/logout', { method: 'POST' });
     router.push('/login');
   };
 
@@ -191,7 +221,7 @@ export default function DashboardPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="text-sm text-stone-700">Belum ada data undangan yang terhubung ke akun ini.</p>
-        <p className="text-xs text-stone-500">Silakan hubungi admin atau tambahkan baris data pada tabel invitations di Supabase.</p>
+        <p className="text-xs text-stone-500">Silakan hubungi admin atau tambahkan baris data pada tabel invitations di database PostgreSQL.</p>
         <button onClick={handleLogout} className="px-4 py-2 bg-stone-900 text-white text-xs rounded-lg">Keluar</button>
       </div>
     );

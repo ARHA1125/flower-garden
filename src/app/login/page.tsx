@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Great_Vibes } from 'next/font/google';
-import { createClient } from '@/lib/supabase/client';
+import { apiFetch } from '@/lib/api';
 
 const scriptFont = Great_Vibes({
   subsets: ['latin'],
@@ -23,23 +23,27 @@ export default function LoginPage() {
     setLoading(true);
     setErrorMsg(null);
 
-    const supabase = createClient();
+    try {
+      const res = await apiFetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
 
-    // Proses login ke Supabase Auth
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        setErrorMsg(data?.error || 'Email atau password salah. Silakan cek kembali.');
+        setLoading(false);
+        return;
+      }
 
-    if (error) {
-      setErrorMsg('Email atau password salah. Silakan cek kembali.');
+      // Jika berhasil, arahkan ke halaman dashboard
+      router.push('/dashboard');
+      router.refresh();
+    } catch {
+      setErrorMsg('Koneksi terganggu. Silakan coba kembali.');
       setLoading(false);
-      return;
     }
-
-    // Jika berhasil, arahkan ke halaman dashboard
-    router.push('/dashboard');
-    router.refresh();
   };
 
   return (

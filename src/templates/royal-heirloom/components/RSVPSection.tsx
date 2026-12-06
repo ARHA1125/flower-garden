@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { apiFetch } from "@/lib/api";
 import { Send, CheckCircle2, ChevronDown, Check, AlertCircle } from "lucide-react";
 import ChapterFolio from "./ChapterFolio";
 import { TEMPLATE_ASSET_BASE } from "@/templates/royal-heirloom/config/wedding";
@@ -197,7 +198,7 @@ export default function RSVPSection({
     setLoading(true);
 
     try {
-      const res = await fetch("/api/rsvp", {
+      const res = await apiFetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...formData, invitation_id: invitationId }),
