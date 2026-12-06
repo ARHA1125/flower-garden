@@ -19,7 +19,7 @@ export default function FooterSection({
         className="h-20"
         style={{
           background:
-            "linear-gradient(to bottom, color-mix(in srgb, var(--bg) 82%, transparent), var(--cover-bg-mid))",
+            "linear-gradient(to bottom, color-mix(in srgb, var(--bg) 82%, transparent), color-mix(in srgb, var(--cover-bg-mid) 88%, transparent))",
         }}
       />
 
@@ -27,7 +27,7 @@ export default function FooterSection({
         className="relative px-5 pb-28 pt-16 text-center sm:px-8 lg:pb-20"
         style={{
           background:
-            "linear-gradient(180deg, var(--cover-bg-mid) 0%, var(--cover-bg) 100%)",
+            "radial-gradient(ellipse 72% 54% at 50% 38%, color-mix(in srgb, var(--primary-light) 16%, transparent) 0%, transparent 72%), linear-gradient(180deg, color-mix(in srgb, var(--cover-bg-mid) 88%, transparent) 0%, color-mix(in srgb, var(--cover-bg) 94%, transparent) 100%)",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}

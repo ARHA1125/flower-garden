@@ -531,7 +531,6 @@ export default function InvitationExperience({
       >
         {coverExited &&
           data.features.particles &&
-          !data.features.threeD &&
           !calmMotion && <Particles />}
 
         {coverExited && (
