@@ -109,14 +109,12 @@ export default function LandingPage() {
                     >
                       Review
                     </Link>
-                    <a
-                      href={getOrderWhatsAppUrl(theme.title)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="py-2.5 px-4 bg-stone-900 text-white text-xs font-medium tracking-[0.2em] uppercase rounded-lg hover:bg-stone-800 transition"
+                    <Link
+                      href={`/register?template=${theme.slug}`}
+                      className="py-2.5 px-4 bg-stone-900 text-center text-white text-xs font-medium tracking-[0.2em] uppercase rounded-lg hover:bg-stone-800 transition"
                     >
                       Pesan
-                    </a>
+                    </Link>
                   </div>
                 ) : (
                   <button
