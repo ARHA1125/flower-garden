@@ -16,7 +16,7 @@ function resolveMetadataBase(): URL {
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : undefined,
     process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
-    "http://localhost:3000",
+    "http://localhost:8441",
   ];
 
   for (const raw of candidates) {
@@ -28,7 +28,7 @@ function resolveMetadataBase(): URL {
     }
   }
 
-  return new URL("http://localhost:3000");
+  return new URL("http://localhost:8441");
 }
 
 export const metadata: Metadata = {

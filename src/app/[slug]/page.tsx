@@ -94,7 +94,7 @@ function resolveSiteOrigin(reqHeaders: Headers): string {
     }
   }
 
-  return "http://localhost:3000";
+  return "http://localhost:8441";
 }
 
 function resolveOgImageUrl(

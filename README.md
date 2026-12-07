@@ -23,8 +23,8 @@ Next.js 16 (App Router) + React 19 + Tailwind CSS v4 + Three.js/WebGL digital we
 ## Environment Variables
 Create `.env.local` in `flower-garden/`:
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:3001
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_API_URL=http://localhost:8442
+NEXT_PUBLIC_SITE_URL=http://localhost:8441
 NEXT_PUBLIC_ROOT_DOMAIN=flowergarden.fazemii.dev
 ```
 
