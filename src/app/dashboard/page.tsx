@@ -1334,6 +1334,13 @@ export default function DashboardPage() {
                         )}
                         {copiedPublicUrl ? 'Link Tersalin' : 'Salin Link'}
                       </button>
+                      <Link
+                        href={`/dashboard/editor?id=${encodeURIComponent(invitation.id)}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100"
+                      >
+                        <PenSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                        Visual Editor (Klik &amp; Edit)
+                      </Link>
                       <button
                         type="button"
                         onClick={() => setActiveTab('template')}

@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   LogOut,
   Monitor,
+  Music,
   Palette,
   Plus,
   ScrollText,
@@ -20,13 +21,16 @@ import {
   Smartphone,
   Sparkles,
   Trash2,
+  Upload,
   Users,
   X,
 } from 'lucide-react';
 import {
   apiFetch,
   formatIdr,
+  resolveApiMediaUrl,
   type BillingOrder,
+  type MusicTrack,
   type PlanTier,
   type SessionUser,
 } from '@/lib/api';
@@ -81,7 +85,7 @@ interface AdminInvitationRow {
   expires_at?: string | null;
 }
 
-type AdminTab = 'overview' | 'users' | 'invitations' | 'orders' | 'template';
+type AdminTab = 'overview' | 'users' | 'invitations' | 'orders' | 'music' | 'template';
 
 type DeleteTarget =
   | { kind: 'user'; row: AdminUserRow }
@@ -96,6 +100,7 @@ const MENU_ITEMS: Array<{
   { id: 'users', label: 'Kelola Klien', icon: Users },
   { id: 'invitations', label: 'Kelola Undangan', icon: ScrollText },
   { id: 'orders', label: 'Pesanan & Revenue', icon: CreditCard },
+  { id: 'music', label: 'Perpustakaan Musik', icon: Music },
   { id: 'template', label: 'Template & Preview', icon: Palette },
 ];
 
@@ -113,6 +118,10 @@ export default function AdminPage() {
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [invitations, setInvitations] = useState<AdminInvitationRow[]>([]);
   const [orders, setOrders] = useState<BillingOrder[]>([]);
+  const [musicTracks, setMusicTracks] = useState<MusicTrack[]>([]);
+  const [musicTitle, setMusicTitle] = useState('');
+  const [musicFile, setMusicFile] = useState<File | null>(null);
+  const [uploadingMusic, setUploadingMusic] = useState(false);
 
   // Search filters
   const [userSearch, setUserSearch] = useState('');
@@ -159,11 +168,12 @@ export default function AdminPage() {
   const [deleting, setDeleting] = useState(false);
 
   const loadAdminData = useCallback(async () => {
-    const [ovRes, usersRes, invsRes, ordersRes] = await Promise.all([
+    const [ovRes, usersRes, invsRes, ordersRes, musicRes] = await Promise.all([
       apiFetch('/api/admin/overview'),
       apiFetch('/api/admin/users'),
       apiFetch('/api/admin/invitations'),
       apiFetch('/api/admin/orders'),
+      apiFetch('/api/music'),
     ]);
 
     if (ovRes.ok) {
@@ -191,7 +201,75 @@ export default function AdminPage() {
       const data = (await ordersRes.json()) as { orders?: BillingOrder[] };
       setOrders(data.orders ?? []);
     }
+    if (musicRes.ok) {
+      const data = (await musicRes.json()) as { tracks?: MusicTrack[] };
+      setMusicTracks(data.tracks ?? []);
+    }
   }, []);
+
+  const handleUploadMusic = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!musicFile) {
+      setFeedback({ kind: 'error', text: 'Pilih file audio (.mp3/.m4a/.ogg/.wav) terlebih dahulu.' });
+      return;
+    }
+    setUploadingMusic(true);
+    setFeedback(null);
+    try {
+      const formData = new FormData();
+      formData.append('file', musicFile);
+      if (musicTitle.trim()) {
+        formData.append('title', musicTitle.trim());
+      }
+      const res = await apiFetch('/api/music/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const payload = (await res.json().catch(() => null)) as {
+        track?: MusicTrack;
+        message?: string;
+        error?: string;
+      } | null;
+      if (!res.ok || !payload?.track) {
+        setFeedback({
+          kind: 'error',
+          text: payload?.message || payload?.error || 'Gagal mengunggah file musik.',
+        });
+        return;
+      }
+      setMusicTracks((prev) => [payload.track!, ...prev]);
+      setMusicFile(null);
+      setMusicTitle('');
+      setFeedback({
+        kind: 'success',
+        text: `Lagu "${payload.track.title}" berhasil diunggah ke perpustakaan musik.`,
+      });
+    } catch {
+      setFeedback({
+        kind: 'error',
+        text: 'Gagal mengunggah musik: koneksi terganggu.',
+      });
+    } finally {
+      setUploadingMusic(false);
+    }
+  };
+
+  const handleDeleteMusic = async (filename: string) => {
+    setFeedback(null);
+    try {
+      const res = await apiFetch(`/api/music/${encodeURIComponent(filename)}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) {
+        setFeedback({ kind: 'error', text: 'Gagal menghapus lagu.' });
+        return;
+      }
+      setMusicTracks((prev) => prev.filter((t) => t.filename !== filename));
+      setFeedback({ kind: 'success', text: `Lagu "${filename}" dihapus.` });
+    } catch {
+      setFeedback({ kind: 'error', text: 'Gagal menghapus lagu: koneksi terganggu.' });
+    }
+  };
 
   useEffect(() => {
     const init = async () => {
@@ -1617,7 +1695,107 @@ export default function AdminPage() {
               </div>
             )}
 
-            {/* 5. TEMPLATE & PREVIEW (Matches Client Area) */}
+            {/* 5. PERPUSTAKAAN MUSIK */}
+            {activeTab === 'music' && (
+              <div className="space-y-6">
+                <form
+                  onSubmit={handleUploadMusic}
+                  className="rounded-2xl border border-stone-200 bg-white p-6 space-y-4"
+                >
+                  <div>
+                    <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-stone-900">
+                      <Upload className="h-4 w-4 text-rose-700" aria-hidden="true" />
+                      Unggah Musik Latar ke Server (serve/uploads/music)
+                    </h2>
+                    <p className="text-xs text-stone-500">
+                      Format didukung: .mp3, .m4a, .ogg, .wav (maks 20 MB). File yang ditaruh langsung di folder serve/uploads/music juga terdeteksi otomatis.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-stone-600">
+                        Judul Lagu (Opsional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="cth: Akad Payung Teduh (Instrumental)"
+                        value={musicTitle}
+                        onChange={(e) => setMusicTitle(e.target.value)}
+                        className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs text-stone-900"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-stone-600">
+                        File Audio *
+                      </label>
+                      <input
+                        type="file"
+                        accept=".mp3,.m4a,.ogg,.wav,audio/*"
+                        onChange={(e) =>
+                          setMusicFile(e.target.files?.[0] ?? null)
+                        }
+                        className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-700 file:mr-3 file:rounded-md file:border-0 file:bg-stone-100 file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-stone-700"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={uploadingMusic || !musicFile}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-50"
+                  >
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    {uploadingMusic ? 'Mengunggah...' : 'Unggah ke Perpustakaan'}
+                  </button>
+                </form>
+
+                <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+                  <div className="border-b border-stone-100 p-4">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-600">
+                      Daftar Lagu Tersedia ({musicTracks.length})
+                    </h3>
+                  </div>
+                  {musicTracks.length === 0 ? (
+                    <p className="p-6 text-center text-xs text-stone-400">
+                      Belum ada file musik di serve/uploads/music.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-stone-100">
+                      {musicTracks.map((track) => (
+                        <div
+                          key={track.filename}
+                          className="flex flex-wrap items-center justify-between gap-3 p-4"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-semibold text-stone-900">
+                              {track.title}
+                            </p>
+                            <p className="truncate font-mono text-[11px] text-stone-400">
+                              {track.filename} · {(track.sizeBytes / (1024 * 1024)).toFixed(2)} MB
+                            </p>
+                          </div>
+                          <audio
+                            controls
+                            preload="none"
+                            src={resolveApiMediaUrl(track.url)}
+                            className="h-8 w-full sm:w-64"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteMusic(track.filename)}
+                            aria-label={`Hapus ${track.filename}`}
+                            className="rounded-md border border-stone-200 p-2 text-stone-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* 6. TEMPLATE & PREVIEW (Matches Client Area) */}
             {activeTab === 'template' && (
               <div className="space-y-6">
                 <div className="rounded-2xl border border-stone-200 bg-white p-6 space-y-5">

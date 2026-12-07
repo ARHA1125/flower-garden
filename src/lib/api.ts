@@ -252,12 +252,30 @@ export interface InvitationAnalyticsResponse {
   }>;
 }
 
+export interface MusicTrack {
+  filename: string;
+  title: string;
+  sizeBytes: number;
+  mimeType: string;
+  url: string;
+  updatedAt: string;
+}
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || "http://localhost:8442";
 
 export function apiUrl(path: string): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   return `${API_BASE_URL}${normalizedPath}`;
+}
+
+export function resolveApiMediaUrl(url: string): string {
+  const trimmed = url.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("/api/")) {
+    return apiUrl(trimmed);
+  }
+  return trimmed;
 }
 
 /**

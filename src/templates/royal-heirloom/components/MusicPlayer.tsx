@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from "react";
 import { Volume2, VolumeX } from "lucide-react";
+import { resolveApiMediaUrl } from "@/lib/api";
 
 export interface MusicPlayerHandle {
   play: () => void;
@@ -335,7 +336,7 @@ export default function MusicPlayer({
 
     audio.addEventListener("canplay", onCanPlay);
     audio.addEventListener("error", onError);
-    audio.src = src;
+    audio.src = resolveApiMediaUrl(src);
     audioRef.current = audio;
 
     return () => {

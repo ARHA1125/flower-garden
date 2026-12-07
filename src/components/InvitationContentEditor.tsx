@@ -1,27 +1,33 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BookHeart,
   CalendarHeart,
+  Check,
   Gift,
   HeartHandshake,
   Images,
+  Music,
   Plus,
+  RefreshCw,
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
-import type {
-  InvitationContent,
-  InvitationCoupleContent,
-  InvitationEventDetails,
-  InvitationFeaturesContent,
-  InvitationGalleryItem,
-  InvitationGiftBank,
-  InvitationLiveStreamContent,
-  InvitationQuoteItem,
-  InvitationRecord,
-  InvitationStoryItem,
+import {
+  apiFetch,
+  resolveApiMediaUrl,
+  type InvitationContent,
+  type InvitationCoupleContent,
+  type InvitationEventDetails,
+  type InvitationFeaturesContent,
+  type InvitationGalleryItem,
+  type InvitationGiftBank,
+  type InvitationLiveStreamContent,
+  type InvitationQuoteItem,
+  type InvitationRecord,
+  type InvitationStoryItem,
+  type MusicTrack,
 } from '@/lib/api';
 import { deleteUploadedMediaIfManaged } from '@/lib/image-upload';
 import ImageUploadField from '@/components/ImageUploadField';
@@ -110,6 +116,37 @@ export default function InvitationContentEditor({
   saving: boolean;
 }) {
   const [subTab, setSubTab] = useState<EditorSubTab>('couple');
+  const [musicTracks, setMusicTracks] = useState<MusicTrack[]>([]);
+  const [loadingMusic, setLoadingMusic] = useState(false);
+
+  const loadMusicTracks = async () => {
+    setLoadingMusic(true);
+    try {
+      const res = await apiFetch('/api/music');
+      if (res.ok) {
+        const data = (await res.json()) as { tracks?: MusicTrack[] };
+        setMusicTracks(data.tracks ?? []);
+      }
+    } catch {
+      // Ignore transient music fetch errors
+    } finally {
+      setLoadingMusic(false);
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    void apiFetch('/api/music')
+      .then(async (res) => {
+        if (!res.ok || !active) return;
+        const data = (await res.json()) as { tracks?: MusicTrack[] };
+        if (active) setMusicTracks(data.tracks ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const content: InvitationContent = invitation.content ?? {};
   const couple: InvitationCoupleContent = content.couple ?? {};
@@ -999,6 +1036,88 @@ export default function InvitationContentEditor({
                 className={INPUT_CLASS}
               />
             </div>
+          </div>
+
+          <div className="rounded-xl border border-stone-200 bg-stone-50/60 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-stone-700">
+                  <Music className="h-3.5 w-3.5 text-rose-700" aria-hidden="true" />
+                  Perpustakaan Musik Flower Garden ({musicTracks.length})
+                </h3>
+                <p className="text-[11px] text-stone-500">
+                  Putar pratinjau lalu klik Pilih Lagu, atau tempel URL YouTube / MP3 sendiri di atas.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={loadingMusic}
+                onClick={() => void loadMusicTracks()}
+                className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={`h-3 w-3 ${loadingMusic ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                Muat Ulang
+              </button>
+            </div>
+
+            {musicTracks.length === 0 ? (
+              <p className="text-xs text-stone-400">
+                Belum ada lagu di perpustakaan server. Anda tetap dapat menempelkan link YouTube atau MP3 di kolom di atas.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {musicTracks.map((track) => {
+                  const isSelected =
+                    (invitation.music_url || '').trim() === track.url;
+                  return (
+                    <div
+                      key={track.filename}
+                      className={`rounded-lg border p-3 space-y-2 transition ${
+                        isSelected
+                          ? 'border-stone-900 bg-white ring-1 ring-stone-900/15'
+                          : 'border-stone-200 bg-white'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-stone-900">
+                            {track.title}
+                          </p>
+                          <p className="truncate font-mono text-[10px] text-stone-400">
+                            {track.filename} · {(track.sizeBytes / (1024 * 1024)).toFixed(2)} MB
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onChange({ ...invitation, music_url: track.url })
+                          }
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+                            isSelected
+                              ? 'bg-emerald-600 text-white'
+                              : 'border border-stone-200 bg-stone-50 text-stone-800 hover:bg-stone-900 hover:text-white'
+                          }`}
+                        >
+                          {isSelected && (
+                            <Check className="h-3 w-3" aria-hidden="true" />
+                          )}
+                          {isSelected ? 'Dipilih' : 'Pilih Lagu'}
+                        </button>
+                      </div>
+                      <audio
+                        controls
+                        preload="none"
+                        src={resolveApiMediaUrl(track.url)}
+                        className="h-8 w-full"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div>

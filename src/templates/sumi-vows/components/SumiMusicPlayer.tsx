@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { resolveApiMediaUrl } from "@/lib/api";
 
 export interface SumiMusicHandle {
   play: () => void;
@@ -392,7 +393,7 @@ export const SumiMusicPlayer = forwardRef<SumiMusicHandle, SumiMusicPlayerProps>
         setPlayerState((prev) => ({ ...prev, forSrc: src, isReady: true }));
 
       audio.addEventListener("canplay", onCanPlay);
-      audio.src = src;
+      audio.src = resolveApiMediaUrl(src);
       audioRef.current = audio;
 
       return () => {

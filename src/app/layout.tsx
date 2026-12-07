@@ -47,6 +47,10 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Flower Garden" }],
   creator: "Flower Garden",
+  icons: {
+    icon: "/images/FLOWER GARDEN1(1).ico",
+    shortcut: "/images/FLOWER GARDEN1(1).ico",
+  },
   openGraph: {
     title: "Flower Garden - Wedding Invitation",
     description:

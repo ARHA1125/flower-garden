@@ -7,6 +7,7 @@ import {
   useImperativeHandle,
   useRef,
 } from "react";
+import { resolveApiMediaUrl } from "@/lib/api";
 
 export interface DoodleMusicHandle {
   play: () => void;
@@ -58,6 +59,7 @@ export const DoodleMusicPlayer = forwardRef<
 >(function DoodleMusicPlayer({ src, onPlayingChange }, ref) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayerStub | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const readyRef = useRef(false);
   const pendingPlayRef = useRef(false);
   const playingRef = useRef(false);
@@ -108,6 +110,17 @@ export const DoodleMusicPlayer = forwardRef<
   }, []);
 
   const startPlayback = useCallback(() => {
+    const videoId = extractYouTubeId(src);
+    if (!videoId) {
+      const audio = audioRef.current;
+      if (audio) {
+        audio
+          .play()
+          .then(() => notify(true))
+          .catch(() => notify(false));
+      }
+      return;
+    }
     const player = playerRef.current;
     if (!player || !readyRef.current) {
       pendingPlayRef.current = true;
@@ -123,10 +136,16 @@ export const DoodleMusicPlayer = forwardRef<
     } catch {
       notify(false);
     }
-  }, [notify]);
+  }, [notify, src]);
 
   const pausePlayback = useCallback(() => {
     pendingPlayRef.current = false;
+    const videoId = extractYouTubeId(src);
+    if (!videoId) {
+      audioRef.current?.pause();
+      notify(false);
+      return;
+    }
     const player = playerRef.current;
     if (player && readyRef.current && typeof player.pauseVideo === "function") {
       try {
@@ -136,7 +155,7 @@ export const DoodleMusicPlayer = forwardRef<
       }
     }
     notify(false);
-  }, [notify]);
+  }, [notify, src]);
 
   const togglePlayback = useCallback(() => {
     if (playingRef.current) {
@@ -159,7 +178,20 @@ export const DoodleMusicPlayer = forwardRef<
 
   useEffect(() => {
     const videoId = extractYouTubeId(src);
-    if (!videoId || !mountRef.current) return;
+    if (!videoId) {
+      const audio = new Audio();
+      audio.volume = 0.36;
+      audio.loop = true;
+      audio.preload = "auto";
+      audio.src = resolveApiMediaUrl(src);
+      audioRef.current = audio;
+      return () => {
+        audio.pause();
+        audio.src = "";
+        audioRef.current = null;
+      };
+    }
+    if (!mountRef.current) return;
 
     let cancelled = false;
     const win = window as unknown as YTWindow;
