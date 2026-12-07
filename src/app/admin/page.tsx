@@ -12,6 +12,7 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
+  Menu,
   Monitor,
   Music,
   Palette,
@@ -109,6 +110,7 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [adminUser, setAdminUser] = useState<SessionUser | null>(null);
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [feedback, setFeedback] = useState<{
     kind: 'success' | 'error';
     text: string;
@@ -775,11 +777,95 @@ export default function AdminPage() {
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[230px_1fr]">
-          {/* Admin Navigation Sidebar (Matches Client Area) */}
+          {/* Admin Navigation Sidebar (Burger Dropdown on Mobile, Vertical Sidebar on Desktop) */}
           <aside className="space-y-3">
+            <div className="relative lg:hidden">
+              {(() => {
+                const currentItem =
+                  MENU_ITEMS.find((item) => item.id === activeTab) ??
+                  MENU_ITEMS[0];
+                const CurrentIcon = currentItem.icon;
+                const currentCount = getTabCount(currentItem.id);
+                return (
+                  <button
+                    type="button"
+                    aria-expanded={mobileMenuOpen}
+                    aria-label="Buka menu navigasi Admin Console"
+                    onClick={() => setMobileMenuOpen((prev) => !prev)}
+                    className="flex w-full items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-xs font-semibold text-stone-900 shadow-sm"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <CurrentIcon
+                        className="h-4 w-4 text-rose-700"
+                        aria-hidden="true"
+                      />
+                      <span>{currentItem.label}</span>
+                      {currentCount !== null && (
+                        <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-600">
+                          {currentCount}
+                        </span>
+                      )}
+                    </span>
+                    {mobileMenuOpen ? (
+                      <X className="h-4 w-4 text-stone-600" aria-hidden="true" />
+                    ) : (
+                      <Menu
+                        className="h-4 w-4 text-stone-600"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })()}
+
+              {mobileMenuOpen && (
+                <nav
+                  aria-label="Menu Admin Console Mobile"
+                  className="mt-2 flex flex-col gap-1 rounded-2xl border border-stone-200 bg-white p-2 shadow-lg"
+                >
+                  {MENU_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    const active = activeTab === item.id;
+                    const count = getTabCount(item.id);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveTab(item.id);
+                          setMobileMenuOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition ${
+                          active
+                            ? 'bg-stone-900 text-white shadow-sm'
+                            : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>{item.label}</span>
+                        </span>
+                        {count !== null && (
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                              active
+                                ? 'bg-white/15 text-white'
+                                : 'bg-stone-100 text-stone-600'
+                            }`}
+                          >
+                            {count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
+              )}
+            </div>
+
             <nav
               aria-label="Menu Admin Console"
-              className="flex flex-row gap-1.5 overflow-x-auto rounded-2xl border border-stone-200 bg-white p-2 lg:flex-col"
+              className="hidden flex-col gap-1.5 rounded-2xl border border-stone-200 bg-white p-2 lg:flex"
             >
               {MENU_ITEMS.map((item) => {
                 const Icon = item.icon;

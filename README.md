@@ -18,14 +18,14 @@ Next.js 16 (App Router) + React 19 + Tailwind CSS v4 + Three.js/WebGL digital we
 - `/admin` — Admin Console (users, partners & credits, invitations, billing orders)
 
 ## Subdomain Routing
-`src/proxy.ts` rewrites `<slug>.flowergarden.fazemii.dev` (configurable via `NEXT_PUBLIC_ROOT_DOMAIN`) to `/<slug>` while preserving query parameters (`?to=...&theme=...`).
+`src/proxy.ts` rewrites `<slug>.flowergarden.fazemii01.dev` (configurable via `NEXT_PUBLIC_ROOT_DOMAIN`) to `/<slug>` while preserving query parameters (`?to=...&theme=...`).
 
 ## Environment Variables
 Create `.env.local` in `flower-garden/`:
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8442
 NEXT_PUBLIC_SITE_URL=http://localhost:8441
-NEXT_PUBLIC_ROOT_DOMAIN=flowergarden.fazemii.dev
+NEXT_PUBLIC_ROOT_DOMAIN=flowergarden.fazemii01.dev
 ```
 
 ## Scripts

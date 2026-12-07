@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const ROOT_DOMAIN = (
-  process.env.NEXT_PUBLIC_ROOT_DOMAIN?.trim() || "flowergarden.fazemii.dev"
+  process.env.NEXT_PUBLIC_ROOT_DOMAIN?.trim() || "flowergarden.fazemii01.dev"
 )
   .toLowerCase()
   .replace(/^https?:\/\//, "")

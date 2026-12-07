@@ -33,7 +33,7 @@ interface PartnerInvitationItem {
 }
 
 const ROOT_DOMAIN =
-  process.env.NEXT_PUBLIC_ROOT_DOMAIN?.trim() || 'flowergarden.fazemii.dev';
+  process.env.NEXT_PUBLIC_ROOT_DOMAIN?.trim() || 'flowergarden.fazemii01.dev';
 
 export default function PartnerPortalPage() {
   const router = useRouter();
