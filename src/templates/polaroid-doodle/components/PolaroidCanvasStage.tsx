@@ -11,6 +11,7 @@ import {
   isWebGLAvailable,
   PolaroidStageEngine,
 } from "@/templates/polaroid-doodle/scene/PolaroidStageEngine";
+import type { PolaroidThemePresetKey } from "@/templates/polaroid-doodle/config/wedding";
 
 export interface PolaroidCanvasStageHandle {
   setScrollProgress: (progress: number) => void;
@@ -19,16 +20,18 @@ export interface PolaroidCanvasStageHandle {
 
 interface PolaroidCanvasStageProps {
   calmMotion: boolean;
+  presetKey?: PolaroidThemePresetKey;
 }
 
 export const PolaroidCanvasStage = forwardRef<
   PolaroidCanvasStageHandle,
   PolaroidCanvasStageProps
->(function PolaroidCanvasStage({ calmMotion }, ref) {
+>(function PolaroidCanvasStage({ calmMotion, presetKey = "sage" }, ref) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<PolaroidStageEngine | null>(null);
   const scrollProgressRef = useRef(0);
   const calmMotionRef = useRef(calmMotion);
+  const presetKeyRef = useRef<PolaroidThemePresetKey>(presetKey);
   const [fallbackMode, setFallbackMode] = useState(false);
 
   useImperativeHandle(
@@ -39,6 +42,7 @@ export const PolaroidCanvasStage = forwardRef<
         engineRef.current?.setState({
           scrollProgress: progress,
           calmMotion: calmMotionRef.current,
+          presetKey: presetKeyRef.current,
         });
       },
       triggerCelebrationRipple() {
@@ -63,6 +67,7 @@ export const PolaroidCanvasStage = forwardRef<
       engine.setState({
         scrollProgress: scrollProgressRef.current,
         calmMotion: calmMotionRef.current,
+        presetKey: presetKeyRef.current,
       });
       engineRef.current = engine;
     } catch {
@@ -78,11 +83,13 @@ export const PolaroidCanvasStage = forwardRef<
 
   useEffect(() => {
     calmMotionRef.current = calmMotion;
+    presetKeyRef.current = presetKey;
     engineRef.current?.setState({
       scrollProgress: scrollProgressRef.current,
       calmMotion,
+      presetKey,
     });
-  }, [calmMotion]);
+  }, [calmMotion, presetKey]);
 
   if (fallbackMode) {
     return <div className="ks-stage ks-stage--fallback" aria-hidden="true" />;

@@ -28,7 +28,7 @@ interface YTPlayerStub {
   destroy?: () => void;
 }
 
-interface YTWindow extends Window {
+interface YTWindow {
   YT?: {
     Player?: new (
       el: HTMLElement | string,
@@ -162,7 +162,7 @@ export const DoodleMusicPlayer = forwardRef<
     if (!videoId || !mountRef.current) return;
 
     let cancelled = false;
-    const win = window as YTWindow;
+    const win = window as unknown as YTWindow;
 
     const initPlayer = () => {
       if (cancelled || !mountRef.current || !win.YT?.Player) return;

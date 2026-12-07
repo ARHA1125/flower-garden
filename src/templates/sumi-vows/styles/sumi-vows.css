@@ -69,6 +69,56 @@ body.sumi-scroll-locked {
   line-height: 1.65;
 }
 
+.template-sumi-vows .sumi-shell {
+  background-color: var(--paper-base);
+  color: var(--ink-primary);
+}
+
+.template-sumi-vows .sumi-shell[data-sumi-preset="indigo-ink"] {
+  --paper-base: #f4f5f7;
+  --paper-elevated: #fafbfc;
+  --paper-warm: #e4e8f0;
+  --paper-plate: rgba(250, 251, 252, 0.93);
+  --paper-plate-soft: rgba(244, 245, 247, 0.9);
+  --paper-topbar: rgba(244, 245, 247, 0.94);
+
+  --vermilion-accent: #254b7c;
+  --vermilion-fill: #1c3c66;
+  --vermilion-fill-hover: #142c4d;
+  --vermilion-soft: rgba(37, 75, 124, 0.11);
+  --vermilion-dark-accent: #9dc0eb;
+}
+
+.template-sumi-vows .sumi-shell[data-sumi-preset="gold-sumi"] {
+  --paper-base: #f7f2e6;
+  --paper-elevated: #fcf9f0;
+  --paper-warm: #ebe0c8;
+  --paper-plate: rgba(252, 249, 240, 0.93);
+  --paper-plate-soft: rgba(247, 242, 230, 0.9);
+  --paper-topbar: rgba(247, 242, 230, 0.94);
+
+  --vermilion-accent: #8f6218;
+  --vermilion-fill: #754e10;
+  --vermilion-fill-hover: #5c3c0a;
+  --vermilion-soft: rgba(143, 98, 24, 0.11);
+  --vermilion-dark-accent: #ecc478;
+}
+
+.template-sumi-vows .sumi-shell[data-sumi-preset="moss"] {
+  --paper-base: #f2f4ee;
+  --paper-elevated: #f8faf5;
+  --paper-warm: #e1e6d8;
+  --paper-plate: rgba(248, 250, 245, 0.93);
+  --paper-plate-soft: rgba(242, 244, 238, 0.9);
+  --paper-topbar: rgba(242, 244, 238, 0.94);
+
+  --vermilion-accent: #355e43;
+  --vermilion-fill: #274a33;
+  --vermilion-fill-hover: #1b3625;
+  --vermilion-soft: rgba(53, 94, 67, 0.11);
+  --vermilion-dark-accent: #9fd1ae;
+}
+
 .template-sumi-vows ::selection {
   background-color: var(--vermilion-fill);
   color: var(--paper-elevated);

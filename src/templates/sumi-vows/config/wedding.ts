@@ -1,3 +1,50 @@
+export type SumiThemePresetKey =
+  | "vermilion"
+  | "indigo-ink"
+  | "gold-sumi"
+  | "moss";
+
+export const SUMI_THEME_PRESETS: Record<
+  SumiThemePresetKey,
+  {
+    label: string;
+    accentHex: string;
+    bloomHex: string;
+    horizonRgb: [number, number, number];
+  }
+> = {
+  vermilion: {
+    label: "Hanko Vermilion",
+    accentHex: "#b83b28",
+    bloomHex: "#c24530",
+    horizonRgb: [0.07, 0.028, 0.015],
+  },
+  "indigo-ink": {
+    label: "Aizome Indigo",
+    accentHex: "#254b7c",
+    bloomHex: "#315f99",
+    horizonRgb: [0.018, 0.036, 0.068],
+  },
+  "gold-sumi": {
+    label: "Kintsugi Gold",
+    accentHex: "#a87620",
+    bloomHex: "#c28e32",
+    horizonRgb: [0.065, 0.048, 0.014],
+  },
+  moss: {
+    label: "Kyoto Moss",
+    accentHex: "#355e43",
+    bloomHex: "#447856",
+    horizonRgb: [0.022, 0.052, 0.032],
+  },
+};
+
+export function isSumiThemePresetKey(
+  value?: string | null
+): value is SumiThemePresetKey {
+  return Boolean(value && value in SUMI_THEME_PRESETS);
+}
+
 export interface SumiChapterMeta {
   id: string;
   numeral: string;

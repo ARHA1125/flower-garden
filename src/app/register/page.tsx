@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Great_Vibes } from 'next/font/google';
-import { createClient } from '@/lib/supabase/client';
+import { apiFetch, type SessionUser } from '@/lib/api';
 
 const scriptFont = Great_Vibes({
   subsets: ['latin'],
@@ -27,54 +27,74 @@ function RegisterForm() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  useEffect(() => {
+    let active = true;
+
+    const redirectIfAuthenticated = async () => {
+      try {
+        const res = await apiFetch('/api/auth/me');
+        if (!res.ok || !active) return;
+
+        const data = (await res.json().catch(() => null)) as {
+          user?: SessionUser;
+        } | null;
+        if (data?.user && active) {
+          router.replace(data.user.role === 'admin' ? '/admin' : '/dashboard');
+          router.refresh();
+        }
+      } catch {
+        // Ignore network errors so user can still register manually.
+      }
+    };
+
+    void redirectIfAuthenticated();
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setErrorMsg(null);
 
-    const supabase = createClient();
-
-    // 1. Mendaftarkan akun ke Supabase Auth
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
+    try {
+      const res = await apiFetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          password,
           full_name: fullName,
-          whatsapp_number: whatsapp,
-          role: 'client', // Default role untuk pendaftar publik
-        },
-      },
-    });
-
-    if (authError) {
-      setErrorMsg(`Gagal mendaftar: ${authError.message}`);
-      setLoading(false);
-      return;
-    }
-
-    // 2. (Opsional) Langsung membuatkan draft undangan kosong sesuai tema yang dipilih
-    if (authData.user) {
-      const { error: invError } = await supabase.from('invitations').insert({
-        user_id: authData.user.id,
-        slug: `undangan-${Math.random().toString(36).substring(2, 8)}`, // Slug acak sementara
-        template_id: selectedTemplate !== 'Belum memilih tema' ? selectedTemplate : 'tema-1',
-        groom_name: 'Nama Pria',
-        bride_name: 'Nama Wanita',
+          template_id:
+            selectedTemplate !== 'Belum memilih tema'
+              ? selectedTemplate
+              : 'royal-heirloom',
+        }),
       });
 
-      if (invError) {
-        console.error('Gagal membuat draft undangan:', invError);
-      }
-    }
+      const payload = (await res.json().catch(() => null)) as {
+        error?: string;
+      } | null;
 
-    setSuccessMsg('Akun berhasil dibuat! Mengarahkan ke Client Area...');
-    
-    // Tunggu sebentar agar pesan sukses terbaca, lalu arahkan ke dashboard
-    setTimeout(() => {
-      router.push('/dashboard');
-      router.refresh();
-    }, 2000);
+      if (!res.ok) {
+        setErrorMsg(
+          `Gagal mendaftar: ${payload?.error || 'Terjadi kesalahan.'}`
+        );
+        setLoading(false);
+        return;
+      }
+
+      setSuccessMsg('Akun berhasil dibuat! Mengarahkan ke Client Area...');
+
+      setTimeout(() => {
+        router.push('/dashboard');
+        router.refresh();
+      }, 1500);
+    } catch {
+      setErrorMsg('Koneksi terganggu. Silakan coba kembali.');
+      setLoading(false);
+    }
   };
 
   return (

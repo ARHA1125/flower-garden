@@ -1,89 +1,36 @@
-# Personal Profile Website
+# Flower Garden Frontend (`flower-garden`)
 
-A modern, interactive personal profile and portfolio website showcasing professional information, skills, and achievements.
-
-## About
-
-This is a single-page portfolio website that displays:
-- **Hero Section**: Name, title, bio, and social links with interactive mouse-tracking effects
-- **About Section**: Professional background, education, current role, and major achievements
-- **Skills Section**: Technical skills organized by category (Frontend, Backend, Tools)
-
-The site features smooth scroll animations, interactive hover effects, and a responsive design that works across all devices.
+Next.js 16 (App Router) + React 19 + Tailwind CSS v4 + Three.js/WebGL digital wedding invitation SaaS platform.
 
 ## Tech Stack
+- **Framework:** Next.js 16.2 (`src/proxy.ts` subdomain routing, App Router SSR + Dynamic OG)
+- **UI & Motion:** React 19, Tailwind CSS v4, Lucide Icons, Framer Motion, GSAP, Lenis
+- **3D & Shaders:** Three.js (`@react-three/fiber`, `@react-three/drei`) with synchronized preset palettes
+- **Utilities:** `xlsx` (Excel guest & RSVP exports), `qrcode` & `jsqr` (digital guest QR passes & WO scanner)
 
-### Core Framework
-- **Next.js 15** - React framework with App Router for server-side rendering and optimal performance
-- **React 19** - UI library for building interactive components
-- **TypeScript** - Type-safe JavaScript for better code quality and developer experience
+## Key Routes
+- `/` — Public storefront, pricing tiers, template showcase, and self-service checkout entry
+- `/[slug]` — Public wedding invitation with dynamic OpenGraph (`/api/og`), first-device lock gate (`DeviceLockGate`), QR pass modal, open tracking (`InvitationOpenTracker`), Add-to-Calendar, Live Stream embed, RSVP, and Guestbook
+- `/templates/*` — Standalone 3D/interactive previews for `royal-heirloom`, `sumi-vows`, and `polaroid-doodle`
+- `/dashboard` — Client Area (content CMS, template & preset switcher, guest list & WhatsApp share, engagement funnel & 14-day analytics, billing/Midtrans checkout, White-Label toggle)
+- `/dashboard/checkin` — Mobile reception QR check-in scanner (WO Mode)
+- `/partner` — WO & Reseller Agency Portal (`partner` role with credit balance)
+- `/admin` — Admin Console (users, partners & credits, invitations, billing orders)
 
-### Styling
-- **Tailwind CSS 4** - Utility-first CSS framework for rapid UI development
-- **PostCSS** - CSS processing with Tailwind integration
+## Subdomain Routing
+`src/proxy.ts` rewrites `<slug>.flowergarden.fazemii.dev` (configurable via `NEXT_PUBLIC_ROOT_DOMAIN`) to `/<slug>` while preserving query parameters (`?to=...&theme=...`).
 
-### Icons & Assets
-- **React Icons** - Icon library for social media and UI icons
+## Environment Variables
+Create `.env.local` in `flower-garden/`:
+```env
+NEXT_PUBLIC_API_URL=http://localhost:3001
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_ROOT_DOMAIN=flowergarden.fazemii.dev
+```
 
-### Development Tools
-- **ESLint** - Code linting and quality assurance
-- **Turbopack** - Fast bundler for development (used with `--turbopack` flag)
-
-## Key Features
-
-- 🎨 **Modern UI**: Gradient backgrounds, glass-morphism effects, and smooth animations
-- 🖱️ **Interactive Elements**: Mouse-tracking effects on profile avatar
-- 📱 **Fully Responsive**: Mobile-first design that adapts to all screen sizes
-- ⚡ **Performance Optimized**: Built with Next.js for fast page loads and SEO
-- ♿ **Accessible**: Includes skip links, ARIA labels, and keyboard navigation support
-- 🎭 **Scroll Animations**: Intersection Observer API for fade-in animations as you scroll
-
-## Getting Started
-
-### Prerequisites
-- Node.js 18+ and npm
-
-### Installation
-
-1. Install dependencies:
-```bash
+## Scripts
+```powershell
 npm install
-```
-
-2. Run the development server:
-```bash
 npm run dev
+npm run check
 ```
-
-3. Open [http://localhost:3000](http://localhost:3000) in your browser
-
-### Build for Production
-
-```bash
-npm run build
-npm start
-```
-
-## Project Structure
-
-```
-src/
-├── app/
-│   ├── page.tsx          # Main page component with all sections
-│   ├── layout.tsx        # Root layout with metadata
-│   └── globals.css       # Global styles
-
-```
-
-
-## Deployment
-
-The app is optimized for deployment on Vercel, but can be deployed to any platform that supports Next.js:
-- Vercel (recommended)
-- Netlify
-- AWS Amplify
-- Railway
-
----
-
-Built with ❤️ using Next.js and Tailwind CSS

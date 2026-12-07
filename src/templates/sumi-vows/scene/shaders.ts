@@ -17,6 +17,7 @@ export const SKY_FRAGMENT_SHADER = /* glsl */ `
   uniform float uCelebration;
   uniform float uTwilight;
   uniform float uChimeGlow;
+  uniform vec3 uHorizonTint;
 
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -95,9 +96,9 @@ export const SKY_FRAGMENT_SHADER = /* glsl */ `
     float hatchMask = smoothstep(0.58, 0.98, uv.y);
     col -= hatch * hatchMask * 0.022;
 
-    // Joyful sunlit horizon band (warm peach-vermilion wash)
+    // Joyful sunlit horizon band
     float sunBand = exp(-pow((uv.y - 0.36) * 4.2, 2.0));
-    col += vec3(0.07, 0.028, 0.015) * sunBand * (0.45 + uCelebration * 0.65 + uChimeGlow * 0.5);
+    col += uHorizonTint * sunBand * (0.45 + uCelebration * 0.65 + uChimeGlow * 0.5);
 
     // Subtle cotton paper tooth
     col += fiber - 0.018;
@@ -182,6 +183,7 @@ export const WAVE_FRAGMENT_SHADER = /* glsl */ `
   uniform float uTwilight;
   uniform float uChimeGlow;
   uniform vec3 uCameraPos;
+  uniform vec3 uAccentColor;
 
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -241,13 +243,12 @@ export const WAVE_FRAGMENT_SHADER = /* glsl */ `
     float crest = smoothstep(0.22, 0.68, vElevation + grain * 0.25);
     col = mix(col, cottonPaper, clamp(crest * 0.75 + fresnel * 0.48, 0.0, 1.0));
 
-    // Celebratory hanko vermilion ripple ring when guest rings the wedding chime
+    // Celebratory hanko accent ripple ring when guest rings the wedding chime
     float rippleHighlight = smoothstep(0.06, 0.38, abs(vRippleWave));
-    vec3 vermilion = vec3(0.72, 0.23, 0.16);
-    col = mix(col, vermilion, rippleHighlight * 0.78);
+    col = mix(col, uAccentColor, rippleHighlight * 0.78);
 
     float chimePool = exp(-length(vWorldPos.xz - vec2(0.0, -4.5)) * 0.15) * uChimeGlow;
-    col = mix(col, mix(cottonPaper, vermilion, 0.35), chimePool * 0.55);
+    col = mix(col, mix(cottonPaper, uAccentColor, 0.35), chimePool * 0.55);
 
     // Atmospheric cotton-paper horizon mist so waves dissolve seamlessly into sky
     float dist = length(vWorldPos - uCameraPos);
@@ -290,6 +291,7 @@ export const DIORAMA_FRAGMENT_SHADER = /* glsl */ `
   uniform float uOpacity;
   uniform float uCelebration;
   uniform float uPulse;
+  uniform vec3 uAccentColor;
 
   varying vec2 vUv;
   varying float vDepth;
@@ -308,8 +310,8 @@ export const DIORAMA_FRAGMENT_SHADER = /* glsl */ `
     vec3 paperMist = mix(vec3(0.96, 0.94, 0.90), vec3(0.97, 0.93, 0.88), uCelebration);
     col = mix(col, paperMist, mist * 0.52);
 
-    // Warm vermilion celebratory chime highlight pulse
-    col = mix(col, vec3(0.76, 0.25, 0.17), uPulse * 0.35);
+    // Celebratory chime highlight pulse
+    col = mix(col, uAccentColor, uPulse * 0.35);
 
     gl_FragColor = vec4(col, alpha);
   }
@@ -355,6 +357,8 @@ export const PETALS_FRAGMENT_SHADER = /* glsl */ `
   varying float vTint;
   varying float vRot;
 
+  uniform vec3 uAccentColor;
+
   void main() {
     vec2 p = gl_PointCoord - 0.5;
     float c = cos(vRot);
@@ -366,10 +370,9 @@ export const PETALS_FRAGMENT_SHADER = /* glsl */ `
     float shape = smoothstep(0.42, 0.12, length(oval));
     if (shape < 0.02) discard;
 
-    // Mix between soft sumi-ink grey petals and celebratory hanko vermilion petals
+    // Mix between soft sumi-ink grey petals and celebratory accent petals
     vec3 inkPetal = vec3(0.24, 0.22, 0.20);
-    vec3 vermilionPetal = vec3(0.76, 0.27, 0.19);
-    vec3 col = mix(inkPetal, vermilionPetal, step(0.55, vTint));
+    vec3 col = mix(inkPetal, uAccentColor, step(0.55, vTint));
 
     gl_FragColor = vec4(col, shape * vAlpha);
   }

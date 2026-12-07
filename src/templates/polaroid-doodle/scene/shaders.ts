@@ -17,6 +17,11 @@ export const PAPER_BACKDROP_FRAGMENT = /* glsl */ `
   uniform float uScroll;
   uniform vec2 uResolution;
   uniform vec2 uPointer;
+  uniform vec3 uCottonBase;
+  uniform vec3 uWashA;
+  uniform vec3 uWashB;
+  uniform vec3 uWashC;
+  uniform vec3 uGridInk;
 
   varying vec2 vUv;
 
@@ -27,11 +32,11 @@ export const PAPER_BACKDROP_FRAGMENT = /* glsl */ `
   }
 
   void main() {
-    // Crisp Korean cotton stationery ivory base
-    vec3 cottonBase = vec3(0.992, 0.984, 0.969); // #FDFBF7
-    vec3 skyWash    = vec3(0.863, 0.906, 0.961); // #DCE7F5
-    vec3 butterWash = vec3(0.965, 0.898, 0.698); // #F6E5B2
-    vec3 blushWash  = vec3(0.957, 0.863, 0.847); // #F4DCD8
+    // Crisp Korean cotton stationery ivory base + preset washes
+    vec3 cottonBase = uCottonBase;
+    vec3 skyWash    = uWashA;
+    vec3 butterWash = uWashB;
+    vec3 blushWash  = uWashC;
 
     vec2 aspectUv = vec2(vUv.x * (uResolution.x / max(1.0, uResolution.y)), vUv.y);
 
@@ -55,7 +60,7 @@ export const PAPER_BACKDROP_FRAGMENT = /* glsl */ `
     vec2 cell = fract(px / spacing) - 0.5;
     float dotDist = length(cell * spacing);
     float dotMask = 1.0 - smoothstep(0.85, 1.55, dotDist);
-    vec3 gridInk = vec3(0.545, 0.667, 0.831); // #8BAAD4
+    vec3 gridInk = uGridInk;
     col = mix(col, gridInk, dotMask * 0.24);
 
     // Ultra-fine cotton paper grain
@@ -202,6 +207,10 @@ export const PENCIL_DUST_FRAGMENT = /* glsl */ `
   varying float vKind;
   varying float vAlpha;
 
+  uniform vec3 uColorA;
+  uniform vec3 uColorB;
+  uniform vec3 uColorC;
+
   void main() {
     vec2 p = gl_PointCoord - 0.5;
     float d = length(p);
@@ -212,11 +221,8 @@ export const PENCIL_DUST_FRAGMENT = /* glsl */ `
     float mask = mix(dotShape, starShape, step(0.55, vKind));
     if (mask < 0.04) discard;
 
-    vec3 coral  = vec3(0.839, 0.482, 0.451); // #D67B73
-    vec3 sky    = vec3(0.545, 0.667, 0.831); // #8BAAD4
-    vec3 sage   = vec3(0.435, 0.557, 0.471); // #6F8E78
-    vec3 col = mix(sky, coral, smoothstep(0.25, 0.6, vKind));
-    col = mix(col, sage, step(0.76, vKind));
+    vec3 col = mix(uColorA, uColorB, smoothstep(0.25, 0.6, vKind));
+    col = mix(col, uColorC, step(0.76, vKind));
 
     gl_FragColor = vec4(col, mask * vAlpha * 0.72);
   }

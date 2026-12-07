@@ -140,9 +140,13 @@ export default function MusicPlayer({
   const playInternal = useCallback(() => {
     if (youtubeId) {
       const player = ytPlayerRef.current;
-      if (player) {
-        player.unMute();
-        player.setVolume(45);
+      if (player && typeof player.playVideo === "function") {
+        if (typeof player.unMute === "function") {
+          player.unMute();
+        }
+        if (typeof player.setVolume === "function") {
+          player.setVolume(45);
+        }
         player.playVideo();
         hasAutoStartedRef.current = true;
         pendingPlayRef.current = false;
@@ -236,8 +240,12 @@ export default function MusicPlayer({
               if (pendingPlayRef.current) {
                 pendingPlayRef.current = false;
                 hasAutoStartedRef.current = true;
-                event.target.unMute();
-                event.target.playVideo();
+                if (typeof event.target.unMute === "function") {
+                  event.target.unMute();
+                }
+                if (typeof event.target.playVideo === "function") {
+                  event.target.playVideo();
+                }
               }
             },
             onStateChange: (event) => {

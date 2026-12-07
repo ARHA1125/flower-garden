@@ -10,6 +10,7 @@ import {
 } from "react";
 import Lenis from "lenis";
 import type { GuestMessage } from "@/templates/royal-heirloom/lib/types";
+import type { InvitationLiveStreamContent } from "@/lib/api";
 import {
   buildStoryChapters,
   storyScrollState,
@@ -35,6 +36,7 @@ import ChapterNav from "./ChapterNav";
 
 export interface InvitationExperienceData {
   invitationId?: string;
+  guestName?: string;
   themeKey?: string;
   groom: {
     name: string;
@@ -84,9 +86,14 @@ export interface InvitationExperienceData {
   }>;
   hashtag: string;
   footerText: string;
+  hidePoweredBy?: boolean;
+  customFooterCredit?: string;
   musicUrl?: string;
   musicTitle?: string;
+  guestCode?: string;
+  guestMaxPax?: number | null;
   guestMessages?: GuestMessage[];
+  liveStream?: InvitationLiveStreamContent;
   features: {
     music: boolean;
     particles: boolean;
@@ -129,11 +136,12 @@ export default function InvitationExperience({
   );
   const isOpen = coverPhase !== "closed";
   const coverExited = coverPhase === "open";
-  const guestName = useSyncExternalStore(
+  const urlGuestName = useSyncExternalStore(
     subscribeNoop,
     getGuestNameSnapshot,
     () => "Tamu Undangan"
   );
+  const guestName = data.guestName?.trim() || urlGuestName;
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -574,6 +582,8 @@ export default function InvitationExperience({
             <EventSection
               akad={data.akad}
               resepsi={data.resepsi}
+              coupleNames={`${data.groom.name} & ${data.bride.name}`}
+              liveStream={data.liveStream}
               chapterNumber={chapterNumberMap.get("events")}
             />
 
@@ -603,6 +613,8 @@ export default function InvitationExperience({
                 groomName={data.groom.name}
                 brideName={data.bride.name}
                 invitationId={data.invitationId}
+                guestCode={data.guestCode}
+                maxPax={data.guestMaxPax}
                 chapterNumber={chapterNumberMap.get("rsvp")}
               />
             )}
@@ -618,6 +630,8 @@ export default function InvitationExperience({
             <FooterSection
               hashtag={data.hashtag}
               footerText={data.footerText}
+              hidePoweredBy={data.hidePoweredBy}
+              customFooterCredit={data.customFooterCredit}
               onBackToTop={() => scrollToChapter("opening")}
             />
           </>

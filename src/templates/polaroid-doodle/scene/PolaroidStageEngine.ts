@@ -1,5 +1,9 @@
 import * as THREE from "three";
 import {
+  POLAROID_THEME_PRESETS,
+  type PolaroidThemePresetKey,
+} from "@/templates/polaroid-doodle/config/wedding";
+import {
   createSmoothHeartCharmGeometry,
   createSmoothPolaroidFrameGeometry,
 } from "./doodlePainter";
@@ -19,6 +23,7 @@ function clamp01(value: number): number {
 export interface PolaroidStageState {
   scrollProgress: number;
   calmMotion: boolean;
+  presetKey?: PolaroidThemePresetKey;
 }
 
 interface FloatingSculpture {
@@ -38,7 +43,24 @@ export class PolaroidStageEngine {
   private readonly camera: THREE.PerspectiveCamera;
   private readonly backdropMaterial: THREE.ShaderMaterial;
   private readonly hatchMaterials: THREE.ShaderMaterial[] = [];
+  private readonly hatchSlots: Array<{
+    material: THREE.ShaderMaterial;
+    slot: "washA" | "washB" | "washC" | "washD";
+  }> = [];
   private readonly dustMaterial: THREE.ShaderMaterial;
+  private readonly cottonBaseColor = new THREE.Color(
+    POLAROID_THEME_PRESETS.sage.cottonBase
+  );
+  private readonly washAColor = new THREE.Color(POLAROID_THEME_PRESETS.sage.washA);
+  private readonly washBColor = new THREE.Color(POLAROID_THEME_PRESETS.sage.washB);
+  private readonly washCColor = new THREE.Color(POLAROID_THEME_PRESETS.sage.washC);
+  private readonly gridInkColor = new THREE.Color(
+    POLAROID_THEME_PRESETS.sage.gridInk
+  );
+  private readonly dustAColor = new THREE.Color(POLAROID_THEME_PRESETS.sage.dustA);
+  private readonly dustBColor = new THREE.Color(POLAROID_THEME_PRESETS.sage.dustB);
+  private readonly dustCColor = new THREE.Color(POLAROID_THEME_PRESETS.sage.dustC);
+  private activePreset: PolaroidThemePresetKey = "sage";
   private readonly sculptures: FloatingSculpture[] = [];
   private readonly geometries: THREE.BufferGeometry[] = [];
   private readonly materials: THREE.Material[] = [];
@@ -97,6 +119,11 @@ export class PolaroidStageEngine {
         uScroll: { value: 0 },
         uResolution: { value: new THREE.Vector2(width * dpr, height * dpr) },
         uPointer: { value: new THREE.Vector2(0, 0) },
+        uCottonBase: { value: this.cottonBaseColor },
+        uWashA: { value: this.washAColor },
+        uWashB: { value: this.washBColor },
+        uWashC: { value: this.washCColor },
+        uGridInk: { value: this.gridInkColor },
       },
     });
     const backdropMesh = new THREE.Mesh(backdropGeo, this.backdropMaterial);
@@ -108,14 +135,15 @@ export class PolaroidStageEngine {
 
     // Palette tokens for GLSL cross-hatched sculptural objects
     const inkColor = new THREE.Color("#1F242D");
-    const cottonBase = new THREE.Color("#FDFBF7");
-    const periwinkle = new THREE.Color("#DCE7F5");
-    const buttercream = new THREE.Color("#F6E5B2");
-    const blush = new THREE.Color("#F4DCD8");
-    const sageWash = new THREE.Color("#DDE8DF");
+    const defaultPalette = POLAROID_THEME_PRESETS.sage;
+    const periwinkle = new THREE.Color(defaultPalette.washA);
+    const buttercream = new THREE.Color(defaultPalette.washB);
+    const blush = new THREE.Color(defaultPalette.washC);
+    const sageWash = new THREE.Color(defaultPalette.washD);
 
     const createHatchMat = (
       accent: THREE.Color,
+      slot: "washA" | "washB" | "washC" | "washD",
       hatchScale = 1.0,
       opacity = 0.92
     ): THREE.ShaderMaterial => {
@@ -124,7 +152,7 @@ export class PolaroidStageEngine {
         fragmentShader: CROSS_HATCH_FRAGMENT,
         transparent: true,
         uniforms: {
-          uBaseColor: { value: cottonBase.clone() },
+          uBaseColor: { value: this.cottonBaseColor },
           uInkColor: { value: inkColor.clone() },
           uAccentTint: { value: accent.clone() },
           uLightDir: { value: this.lightDir.clone() },
@@ -134,6 +162,7 @@ export class PolaroidStageEngine {
         },
       });
       this.hatchMaterials.push(mat);
+      this.hatchSlots.push({ material: mat, slot });
       this.materials.push(mat);
       return mat;
     };
@@ -144,8 +173,8 @@ export class PolaroidStageEngine {
     const ringGeo = new THREE.TorusGeometry(0.95, 0.135, 42, 120);
     this.geometries.push(ringGeo);
     const ringsGroup = new THREE.Group();
-    const ringA = new THREE.Mesh(ringGeo, createHatchMat(buttercream, 1.05, 0.94));
-    const ringB = new THREE.Mesh(ringGeo, createHatchMat(blush, 1.05, 0.94));
+    const ringA = new THREE.Mesh(ringGeo, createHatchMat(buttercream, "washB", 1.05, 0.94));
+    const ringB = new THREE.Mesh(ringGeo, createHatchMat(blush, "washC", 1.05, 0.94));
     ringA.position.set(-0.42, 0.08, 0);
     ringA.rotation.set(0.35, 0.4, 0.2);
     ringB.position.set(0.42, -0.08, 0.08);
@@ -173,7 +202,7 @@ export class PolaroidStageEngine {
     this.geometries.push(knotGeo);
     const knotMesh = new THREE.Mesh(
       knotGeo,
-      createHatchMat(periwinkle, 0.95, 0.86)
+      createHatchMat(periwinkle, "washA", 0.95, 0.86)
     );
     this.addSculpture(knotMesh, {
       basePos: new THREE.Vector3(4.55 * spreadX, -1.35, -2.4),
@@ -191,7 +220,7 @@ export class PolaroidStageEngine {
 
     const frameTopRight = new THREE.Mesh(
       polaroidGeo,
-      createHatchMat(periwinkle, 1.0, 0.88)
+      createHatchMat(periwinkle, "washA", 1.0, 0.88)
     );
     this.addSculpture(frameTopRight, {
       basePos: new THREE.Vector3(4.65 * spreadX, 2.45, -1.6),
@@ -205,7 +234,7 @@ export class PolaroidStageEngine {
 
     const frameBottomLeft = new THREE.Mesh(
       polaroidGeo,
-      createHatchMat(sageWash, 1.0, 0.88)
+      createHatchMat(sageWash, "washD", 1.0, 0.88)
     );
     frameBottomLeft.scale.setScalar(0.84);
     this.addSculpture(frameBottomLeft, {
@@ -223,7 +252,7 @@ export class PolaroidStageEngine {
     this.geometries.push(heartGeo);
     const heartMesh = new THREE.Mesh(
       heartGeo,
-      createHatchMat(blush, 1.1, 0.92)
+      createHatchMat(blush, "washC", 1.1, 0.92)
     );
     this.addSculpture(heartMesh, {
       basePos: new THREE.Vector3(3.3 * spreadX, 0.55, -0.6),
@@ -239,12 +268,12 @@ export class PolaroidStageEngine {
     const pearlGeo = new THREE.SphereGeometry(0.38, 48, 48);
     this.geometries.push(pearlGeo);
     const pearlConfigs = [
-      { pos: new THREE.Vector3(-3.1 * spreadX, -0.25, -0.8), tint: sageWash, scale: 0.82, phase: 0.9 },
-      { pos: new THREE.Vector3(1.8 * spreadX, -3.1, -2.2), tint: buttercream, scale: 1.05, phase: 2.8 },
-      { pos: new THREE.Vector3(-1.9 * spreadX, 3.3, -2.6), tint: periwinkle, scale: 0.92, phase: 5.1 },
+      { pos: new THREE.Vector3(-3.1 * spreadX, -0.25, -0.8), tint: sageWash, slot: "washD" as const, scale: 0.82, phase: 0.9 },
+      { pos: new THREE.Vector3(1.8 * spreadX, -3.1, -2.2), tint: buttercream, slot: "washB" as const, scale: 1.05, phase: 2.8 },
+      { pos: new THREE.Vector3(-1.9 * spreadX, 3.3, -2.6), tint: periwinkle, slot: "washA" as const, scale: 0.92, phase: 5.1 },
     ];
     for (const cfg of pearlConfigs) {
-      const pearl = new THREE.Mesh(pearlGeo, createHatchMat(cfg.tint, 1.15, 0.9));
+      const pearl = new THREE.Mesh(pearlGeo, createHatchMat(cfg.tint, cfg.slot, 1.15, 0.9));
       pearl.scale.setScalar(cfg.scale);
       this.addSculpture(pearl, {
         basePos: cfg.pos,
@@ -286,6 +315,9 @@ export class PolaroidStageEngine {
       uniforms: {
         uTime: { value: 0 },
         uCalm: { value: 0 },
+        uColorA: { value: this.dustAColor },
+        uColorB: { value: this.dustBColor },
+        uColorC: { value: this.dustCColor },
       },
     });
     const dustPoints = new THREE.Points(dustGeo, this.dustMaterial);
@@ -315,6 +347,21 @@ export class PolaroidStageEngine {
   public setState(state: PolaroidStageState): void {
     this.targetScroll = clamp01(state.scrollProgress);
     this.calmMotion = state.calmMotion;
+    if (state.presetKey && state.presetKey !== this.activePreset) {
+      this.activePreset = state.presetKey;
+      const palette = POLAROID_THEME_PRESETS[state.presetKey];
+      this.cottonBaseColor.set(palette.cottonBase);
+      this.washAColor.set(palette.washA);
+      this.washBColor.set(palette.washB);
+      this.washCColor.set(palette.washC);
+      this.gridInkColor.set(palette.gridInk);
+      this.dustAColor.set(palette.dustA);
+      this.dustBColor.set(palette.dustB);
+      this.dustCColor.set(palette.dustC);
+      for (const entry of this.hatchSlots) {
+        entry.material.uniforms.uAccentTint.value.set(palette[entry.slot]);
+      }
+    }
   }
 
   public triggerCelebrationRipple(): void {

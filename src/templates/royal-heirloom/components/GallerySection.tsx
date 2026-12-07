@@ -171,10 +171,10 @@ export default function GallerySection({
         id="chapter-gallery"
         data-chapter-id="gallery"
         data-horizontal-gallery
-        className="chapter-surface relative md:h-[220vh]"
+        className="chapter-surface relative h-[220vh]"
       >
         <div
-          className="relative flex min-h-[auto] flex-col justify-center overflow-x-clip px-4 py-16 sm:px-8 sm:py-24 md:sticky md:top-0 md:h-[100dvh] lg:px-16"
+          className="sticky top-0 flex h-[100dvh] flex-col justify-center overflow-x-clip px-4 py-12 sm:px-8 sm:py-20 lg:px-16"
           style={{
             backgroundColor: "color-mix(in srgb, var(--bg-alt) 88%, transparent)",
           }}
@@ -205,7 +205,7 @@ export default function GallerySection({
                 >
                   Geser atau gulir untuk membuka lembar album
                 </p>
-                <div className="hidden items-center gap-2 md:flex">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => scrollAlbum(-1)}
@@ -239,11 +239,11 @@ export default function GallerySection({
             <div
               ref={scrollerRef}
               data-horizontal-viewport
-              className="-mx-4 mt-8 overflow-x-auto px-4 pb-4 sm:-mx-8 sm:px-8 md:mx-0 md:mt-12 md:overflow-x-clip md:px-0 md:pb-2"
+              className="mt-8 overflow-x-clip pb-4 md:mt-12 md:pb-2"
             >
               <div
                 data-horizontal-track
-                className="flex snap-x snap-mandatory items-center gap-4 sm:gap-6 md:w-max md:gap-8"
+                className="flex w-max items-center gap-4 sm:gap-6 md:gap-8"
               >
                 {images.map((image, index) => (
                   <AlbumMatFrame
@@ -260,7 +260,7 @@ export default function GallerySection({
 
             <div
               aria-hidden="true"
-              className="mt-8 hidden h-[2px] w-full overflow-hidden rounded-full md:block"
+              className="mt-6 h-[2px] w-full overflow-hidden rounded-full sm:mt-8"
               style={{ backgroundColor: "var(--border-hairline)" }}
             >
               <div

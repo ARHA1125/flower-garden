@@ -38,6 +38,8 @@ interface TrackedStickyGallery {
   offsetTop: number;
   height: number;
   maxTravel: number;
+  currentTx: number;
+  targetTx: number;
   visible: boolean;
 }
 
@@ -130,33 +132,48 @@ export function useScrollChoreography(
     }
 
     // 1. One-shot compositor reveals via IntersectionObserver (stay 100% solid once revealed)
+    // Mask reveals translate 105% inside an overflow-hidden parent, so observe the parent box
+    // to avoid zero-area ancestor clipping preventing IntersectionObserver from firing.
+    const revealTargets = new Map<Element, HTMLElement[]>();
+    const revealElement = (el: HTMLElement) => {
+      const delay = Number(el.dataset.revealDelay || "0");
+      if (delay > 0) {
+        el.style.transitionDelay = `${delay}ms`;
+      }
+      el.dataset.revealed = "true";
+    };
+
     const revealObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          const el = entry.target as HTMLElement;
-          const delay = Number(el.dataset.revealDelay || "0");
-          if (delay > 0) {
-            el.style.transitionDelay = `${delay}ms`;
+          const targets = revealTargets.get(entry.target);
+          if (targets) {
+            targets.forEach(revealElement);
+            revealTargets.delete(entry.target);
           }
-          el.dataset.revealed = "true";
-          revealObserver.unobserve(el);
+          revealObserver.unobserve(entry.target);
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -6% 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px -4% 0px" }
     );
 
     const vhInit = Math.max(1, window.innerHeight);
     for (const el of revealElements) {
-      const rect = el.getBoundingClientRect();
-      if (rect.top < vhInit * 0.94) {
-        const delay = Number(el.dataset.revealDelay || "0");
-        if (delay > 0) {
-          el.style.transitionDelay = `${delay}ms`;
-        }
-        el.dataset.revealed = "true";
+      const observeTarget =
+        el.dataset.reveal === "mask" && el.parentElement
+          ? el.parentElement
+          : el;
+      const rect = observeTarget.getBoundingClientRect();
+      if (rect.top < vhInit * 0.96) {
+        revealElement(el);
       } else {
-        revealObserver.observe(el);
+        const list = revealTargets.get(observeTarget) ?? [];
+        list.push(el);
+        revealTargets.set(observeTarget, list);
+        if (list.length === 1) {
+          revealObserver.observe(observeTarget);
+        }
       }
     }
 
@@ -201,6 +218,8 @@ export function useScrollChoreography(
             offsetTop: 0,
             height: 0,
             maxTravel: 0,
+            currentTx: 0,
+            targetTx: 0,
             visible: false,
           }
         : null;
@@ -398,21 +417,37 @@ export function useScrollChoreography(
         }
       }
 
-      // Write-only loop 3: pure CSS sticky horizontal gallery glide (desktop)
+      // Write-only loop 3: damped sticky horizontal gallery glide (all viewports)
+      let gallerySettled = true;
       if (stickyGallery && stickyGallery.visible) {
-        if (isDesktop && stickyGallery.maxTravel > 24) {
+        if (stickyGallery.maxTravel > 24) {
           const scrollSpan = Math.max(1, stickyGallery.height - vh);
           const progress = clamp(
             (smoothScrollY - stickyGallery.offsetTop) / scrollSpan,
             0,
             1
           );
-          const tx = -progress * stickyGallery.maxTravel;
-          stickyGallery.track.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0)`;
+          const targetTx = -progress * stickyGallery.maxTravel;
+          stickyGallery.targetTx = targetTx;
+          stickyGallery.currentTx +=
+            (targetTx - stickyGallery.currentTx) * Math.min(1, dt * 11);
+          if (Math.abs(targetTx - stickyGallery.currentTx) < 0.35) {
+            stickyGallery.currentTx = targetTx;
+          } else {
+            gallerySettled = false;
+          }
+          const smoothProgress = clamp(
+            -stickyGallery.currentTx / stickyGallery.maxTravel,
+            0,
+            1
+          );
+          stickyGallery.track.style.transform = `translate3d(${stickyGallery.currentTx.toFixed(2)}px, 0, 0)`;
           if (stickyGallery.progressBar) {
-            stickyGallery.progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+            stickyGallery.progressBar.style.transform = `scaleX(${smoothProgress.toFixed(4)})`;
           }
         } else {
+          stickyGallery.currentTx = 0;
+          stickyGallery.targetTx = 0;
           stickyGallery.track.style.transform = "";
           if (stickyGallery.progressBar) {
             stickyGallery.progressBar.style.transform = "scaleX(0)";
@@ -420,7 +455,7 @@ export function useScrollChoreography(
         }
       }
 
-      if (Math.abs(targetY - smoothScrollY) >= 0.35) {
+      if (Math.abs(targetY - smoothScrollY) >= 0.35 || !gallerySettled) {
         rafId = window.requestAnimationFrame(applyFrame);
       }
     };

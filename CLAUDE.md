@@ -1,32 +1,24 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for AI coding agents working in `flower-garden` (frontend) alongside `../serve` (NestJS + PostgreSQL backend).
 
 ## Commands
-
-```bash
-npm run dev      # Start dev server with Turbopack on http://localhost:3000
-npm run build    # Production build
-npm run lint     # ESLint check
-npm start        # Serve production build
+```powershell
+npm run dev       # Start Next.js 16 dev server with Turbopack on http://localhost:3000
+npm run lint      # ESLint check
+npm run typecheck # TypeScript check (tsc --noEmit)
+npm run build     # Production Next.js build
+npm run check     # Full lint + typecheck + build
 ```
 
-There are no tests in this project.
-
 ## Architecture
+- **API Client (`src/lib/api.ts`):** All backend requests go through `apiFetch` / `apiUrl` targeting `NEXT_PUBLIC_API_URL` (`http://localhost:3001` by default) with `credentials: "include"` (`fg_session` HttpOnly cookie).
+- **Subdomain Proxy (`src/proxy.ts`):** Next.js 16 proxy rewriting `<slug>.flowergarden.fazemii.dev` to `/<slug>` while skipping `/_next/*`, `/api/*`, static assets, and reserved subdomains.
+- **Template Registry (`src/templates/registry.ts`):** Authoritative registry for the 3 active templates (`royal-heirloom`, `sumi-vows`, `polaroid-doodle`) and their theme presets.
+- **Public Invitation (`src/app/[slug]/page.tsx`):** Server-rendered public page fetching `/api/public/invitations/:slug`, generating dynamic OG images (`src/app/api/og/route.tsx`), enforcing `DeviceLockGate` (`invite_required`, `needs_claim`, `locked`), mounting `InvitationOpenTracker`, and passing `DynamicInvitationOverride` to the active template.
+- **Dashboards (`src/app/dashboard/page.tsx`, `src/app/dashboard/checkin/page.tsx`, `src/app/partner/page.tsx`, `src/app/admin/page.tsx`):** Role-gated management consoles for clients, WO check-in operators, partner agencies, and admins.
 
-This is a single-page Next.js 15 (App Router) personal portfolio site with a strict separation between content and presentation:
-
-- **`src/data/profile.ts`** — the single source of truth for all content. The `ProfileData` interface and `profileData` object define every piece of text, link, and list on the page. To change any displayed content (name, skills, achievements, links, etc.), edit only this file.
-
-- **`src/app/page.tsx`** — a single `"use client"` component that renders the entire page across three sections (Hero, About, Skills). It reads exclusively from `profileData`. It owns all interactivity: mouse-tracking on the avatar (via `requestAnimationFrame`), scroll-triggered fade-in animations (via `IntersectionObserver`), and window resize handling.
-
-- **`src/app/layout.tsx`** — sets SEO metadata (OpenGraph, keywords) and loads the Inter font. Metadata is hardcoded here, not derived from `profile.ts`.
-
-- **`src/app/globals.css`** — global Tailwind import plus custom scrollbar styling and keyframe animations (`fadeInUp`, `float`, `pulse-glow`). The `* { transition: all 0.2s }` rule applies universally.
-
-The project uses Tailwind CSS v4 (configured via `@tailwindcss/postcss`, not `tailwind.config.js`).
-
-## Content Updates
-
-All profile content lives in `src/data/profile.ts`. The `ProfileData` interface is the authoritative schema — adding a new content field requires updating the interface, the `profileData` object, and the rendering logic in `page.tsx`.
+## UI & Styling Rules
+- Tailwind CSS v4 is configured via `@tailwindcss/postcss` in `src/app/globals.css` (do not create `tailwind.config.js`).
+- Use custom-styled UI controls (e.g., `CustomSelect`, `SumiDropdown`, `KoreanGuestStepper`) rather than raw OS `<select>` or native browser dialogs.
+- Use Lucide icons (`lucide-react`) or custom SVGs; avoid emojis in UI and code.

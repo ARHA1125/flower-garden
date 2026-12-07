@@ -1,4 +1,8 @@
 import * as THREE from "three";
+import {
+  SUMI_THEME_PRESETS,
+  type SumiThemePresetKey,
+} from "@/templates/sumi-vows/config/wedding";
 import { createSumiWeddingTextures, type SumiWeddingTextures } from "./sumiPainter";
 import {
   DIORAMA_FRAGMENT_SHADER,
@@ -33,6 +37,7 @@ function bellCurve(
 export interface SumiStageState {
   scrollProgress: number;
   calmMotion: boolean;
+  presetKey?: SumiThemePresetKey;
 }
 
 interface DioramaLayer {
@@ -52,6 +57,16 @@ export class SumiStageEngine {
   private readonly layers: Record<string, DioramaLayer>;
   private readonly geometries: THREE.BufferGeometry[] = [];
   private readonly materials: THREE.Material[] = [];
+  private readonly accentColor = new THREE.Color(
+    SUMI_THEME_PRESETS.vermilion.accentHex
+  );
+  private readonly bloomColor = new THREE.Color(
+    SUMI_THEME_PRESETS.vermilion.bloomHex
+  );
+  private readonly horizonTint = new THREE.Vector3(
+    ...SUMI_THEME_PRESETS.vermilion.horizonRgb
+  );
+  private activePreset: SumiThemePresetKey = "vermilion";
 
   private rafId = 0;
   private elapsed = 0;
@@ -111,6 +126,7 @@ export class SumiStageEngine {
         uCelebration: { value: 0 },
         uTwilight: { value: 0 },
         uChimeGlow: { value: 0 },
+        uHorizonTint: { value: this.horizonTint },
       },
     });
     const skyMesh = new THREE.Mesh(skyGeo, this.skyMaterial);
@@ -138,6 +154,7 @@ export class SumiStageEngine {
         uRippleTime: { value: 99 },
         uRippleCenter: { value: new THREE.Vector2(0, -4.5) },
         uCameraPos: { value: new THREE.Vector3() },
+        uAccentColor: { value: this.accentColor },
       },
     });
     const waveMesh = new THREE.Mesh(waveGeo, this.waveMaterial);
@@ -229,6 +246,7 @@ export class SumiStageEngine {
         uTime: { value: 0 },
         uCelebration: { value: 0 },
         uCalm: { value: 0 },
+        uAccentColor: { value: this.bloomColor },
       },
     });
     const petals = new THREE.Points(petalGeo, this.petalsMaterial);
@@ -266,6 +284,7 @@ export class SumiStageEngine {
         uOpacity: { value: 0 },
         uCelebration: { value: 0 },
         uPulse: { value: 0 },
+        uAccentColor: { value: this.bloomColor },
       },
     });
     const mesh = new THREE.Mesh(geo, mat);
@@ -279,6 +298,13 @@ export class SumiStageEngine {
   public setState(state: SumiStageState): void {
     this.targetScroll = clamp01(state.scrollProgress);
     this.calmMotion = state.calmMotion;
+    if (state.presetKey && state.presetKey !== this.activePreset) {
+      this.activePreset = state.presetKey;
+      const palette = SUMI_THEME_PRESETS[state.presetKey];
+      this.accentColor.set(palette.accentHex);
+      this.bloomColor.set(palette.bloomHex);
+      this.horizonTint.set(...palette.horizonRgb);
+    }
   }
 
   public triggerCelebrationChime(): void {

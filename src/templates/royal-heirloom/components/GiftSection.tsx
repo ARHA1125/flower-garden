@@ -137,7 +137,22 @@ export default function GiftSection({
                   border: "1px solid var(--border-strong)",
                 }}
               >
-                {gift.type === "bank" ? (
+                {gift.type === "qris" && gift.address ? (
+                  <div className="flex flex-col items-center gap-3 text-center">
+                    <p
+                      className="font-body text-xs font-semibold uppercase tracking-wider"
+                      style={{ color: "var(--accent-ink)" }}
+                    >
+                      {gift.label || "Scan QRIS"}
+                    </p>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={gift.address}
+                      alt="QRIS Amplop Digital"
+                      className="h-44 w-44 rounded-lg border border-stone-200 bg-white object-contain p-2"
+                    />
+                  </div>
+                ) : gift.type === "bank" ? (
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div className="flex items-start gap-4">
                       <CreditCard

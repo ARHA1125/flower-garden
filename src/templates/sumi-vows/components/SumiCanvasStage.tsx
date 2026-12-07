@@ -11,6 +11,7 @@ import {
   isWebGLAvailable,
   SumiStageEngine,
 } from "@/templates/sumi-vows/scene/SumiStageEngine";
+import type { SumiThemePresetKey } from "@/templates/sumi-vows/config/wedding";
 
 export interface SumiCanvasStageHandle {
   setScrollProgress: (progress: number) => void;
@@ -19,16 +20,18 @@ export interface SumiCanvasStageHandle {
 
 interface SumiCanvasStageProps {
   calmMotion: boolean;
+  presetKey?: SumiThemePresetKey;
 }
 
 export const SumiCanvasStage = forwardRef<
   SumiCanvasStageHandle,
   SumiCanvasStageProps
->(function SumiCanvasStage({ calmMotion }, ref) {
+>(function SumiCanvasStage({ calmMotion, presetKey = "vermilion" }, ref) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<SumiStageEngine | null>(null);
   const scrollProgressRef = useRef(0);
   const calmMotionRef = useRef(calmMotion);
+  const presetKeyRef = useRef<SumiThemePresetKey>(presetKey);
   const [fallbackMode, setFallbackMode] = useState(false);
 
   useImperativeHandle(
@@ -39,6 +42,7 @@ export const SumiCanvasStage = forwardRef<
         engineRef.current?.setState({
           scrollProgress: progress,
           calmMotion: calmMotionRef.current,
+          presetKey: presetKeyRef.current,
         });
       },
       triggerCelebrationChime() {
@@ -63,6 +67,7 @@ export const SumiCanvasStage = forwardRef<
       engine.setState({
         scrollProgress: scrollProgressRef.current,
         calmMotion: calmMotionRef.current,
+        presetKey: presetKeyRef.current,
       });
       engineRef.current = engine;
     } catch {
@@ -78,11 +83,13 @@ export const SumiCanvasStage = forwardRef<
 
   useEffect(() => {
     calmMotionRef.current = calmMotion;
+    presetKeyRef.current = presetKey;
     engineRef.current?.setState({
       scrollProgress: scrollProgressRef.current,
       calmMotion,
+      presetKey,
     });
-  }, [calmMotion]);
+  }, [calmMotion, presetKey]);
 
   if (fallbackMode) {
     return (

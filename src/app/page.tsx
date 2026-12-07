@@ -1,7 +1,51 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Great_Vibes } from 'next/font/google';
+import { Check } from 'lucide-react';
 import { THEMES, WHATSAPP_NUMBER, getOrderWhatsAppUrl } from '@/lib/templates';
+import ClientAreaLink from '@/components/ClientAreaLink';
+
+const PRICING_TIERS = [
+  {
+    id: 'trial',
+    name: 'Trial Draft',
+    price: 'Gratis',
+    period: '7 Hari Uji Coba',
+    badge: null,
+    items: [
+      'Kunci perangkat pertama anti-forwarding',
+      'Coba editor konten & live preview',
+      'Maksimal 20 tamu & siap upgrade kapan saja',
+    ],
+    cta: 'Coba Gratis',
+  },
+  {
+    id: 'gold',
+    name: 'Gold',
+    price: 'Rp 199.000',
+    period: 'Aktif 1 Tahun',
+    badge: 'Populer',
+    items: [
+      'Kunci perangkat pertama anti-forwarding',
+      'Semua template eksklusif & preset warna',
+      'Tamu tak terbatas, galeri & link preview WA',
+    ],
+    cta: 'Pilih Gold',
+  },
+  {
+    id: 'platinum',
+    name: 'Platinum',
+    price: 'Rp 349.000',
+    period: 'Aktif Selamanya',
+    badge: 'Lengkap',
+    items: [
+      'Kunci perangkat pertama anti-forwarding',
+      'Semua fitur Gold seumur hidup + White-Label',
+      'Tiket QR Tamu & Scanner Resepsionis WO',
+    ],
+    cta: 'Pilih Platinum',
+  },
+] as const;
 
 const scriptFont = Great_Vibes({
   subsets: ['latin'],
@@ -25,12 +69,7 @@ export default function LandingPage() {
             Flower Garden
           </Link>
 
-          <Link
-            href="/login"
-            className="text-xs font-medium tracking-[0.2em] text-stone-700 hover:text-rose-800 uppercase transition"
-          >
-            Client Area
-          </Link>
+          <ClientAreaLink />
         </header>
 
         {/* Konten Visual Hero */}
@@ -90,9 +129,14 @@ export default function LandingPage() {
               >
                 {/* Thumbnail Tema */}
                 <div className="relative w-full aspect-[4/5] bg-white/60 backdrop-blur-sm rounded-xl mb-4 overflow-hidden">
-                  <div className="w-full h-full flex items-center justify-center text-stone-500 text-xs tracking-wider uppercase">
-                    {theme.title} Preview
-                  </div>
+                  <Image
+                    src={theme.previewImage}
+                    alt={`${theme.title} Preview`}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 768px) 100vw, 448px"
+                    className="object-cover object-top"
+                  />
                 </div>
 
                 {/* Nama / Status Tema */}
@@ -109,12 +153,14 @@ export default function LandingPage() {
                     >
                       Review
                     </Link>
-                    <Link
-                      href={`/register?template=${theme.slug}`}
-                      className="py-2.5 px-4 bg-stone-900 text-center text-white text-xs font-medium tracking-[0.2em] uppercase rounded-lg hover:bg-stone-800 transition"
+                    <a
+                      href={getOrderWhatsAppUrl(theme.title)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="py-2.5 px-4 bg-stone-900 text-white text-xs font-medium tracking-[0.2em] uppercase rounded-lg hover:bg-stone-800 transition"
                     >
                       Pesan
-                    </Link>
+                    </a>
                   </div>
                 ) : (
                   <button
@@ -128,8 +174,69 @@ export default function LandingPage() {
             ))}
           </div>
 
+          {/* Paket & Harga Self-Service */}
+          <div className="w-full mt-16 space-y-4">
+            <div className="text-center">
+              <div className="w-12 h-[1px] bg-stone-500 mx-auto my-3" />
+              <h2 className="text-xs text-stone-700 tracking-[0.2em] uppercase">
+                Paket Aktivasi Undangan
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3">
+              {PRICING_TIERS.map((tier) => (
+                <div
+                  key={tier.id}
+                  className="rounded-xl border border-stone-200/80 bg-white/85 p-4 backdrop-blur-sm text-left space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-xs font-semibold tracking-wider text-stone-900 uppercase">
+                          {tier.name}
+                        </h3>
+                        {tier.badge && (
+                          <span className="rounded-full bg-rose-800 px-2 py-0.5 text-[10px] font-semibold text-white">
+                            {tier.badge}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-stone-500">{tier.period}</p>
+                    </div>
+                    <p className="text-sm font-bold text-stone-900">
+                      {tier.price}
+                    </p>
+                  </div>
+
+                  <ul className="space-y-1 text-[11px] text-stone-600">
+                    {tier.items.map((item) => (
+                      <li key={item} className="flex items-center gap-1.5">
+                        <Check
+                          className="h-3 w-3 shrink-0 text-emerald-700"
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <Link
+                    href={`/register?plan=${tier.id}`}
+                    className={`block w-full rounded-lg py-2 text-center text-[11px] font-semibold tracking-[0.15em] uppercase transition ${
+                      tier.id === 'gold' || tier.id === 'platinum'
+                        ? 'bg-stone-900 text-white hover:bg-stone-800'
+                        : 'border border-stone-300 bg-white text-stone-900 hover:bg-stone-50'
+                    }`}
+                  >
+                    {tier.cta}
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Footer CTA */}
-          <footer className="w-full mt-16 pt-6 flex flex-col gap-3">
+          <footer className="w-full mt-12 pt-6 flex flex-col gap-3">
             <a
               href={`https://wa.me/${WHATSAPP_NUMBER}`}
               target="_blank"

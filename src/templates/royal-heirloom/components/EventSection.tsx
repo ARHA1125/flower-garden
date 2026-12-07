@@ -2,6 +2,11 @@
 
 import { MapPin, Clock, Calendar, Shirt, ExternalLink } from "lucide-react";
 import ChapterFolio from "./ChapterFolio";
+import {
+  EventCalendarButtons,
+  LiveStreamPanel,
+} from "@/components/EventExtras";
+import type { InvitationLiveStreamContent } from "@/lib/api";
 import { TEMPLATE_ASSET_BASE } from "@/templates/royal-heirloom/config/wedding";
 
 interface EventInfo {
@@ -18,11 +23,15 @@ function EventTimelineBlock({
   stepNumber,
   title,
   event,
+  coupleNames,
+  filename,
   side,
 }: {
   stepNumber: string;
   title: string;
   event: EventInfo;
+  coupleNames: string;
+  filename: string;
   side: "left" | "right";
 }) {
   const formattedDate = new Date(event.date).toLocaleDateString("id-ID", {
@@ -161,6 +170,19 @@ function EventTimelineBlock({
           <ExternalLink className="h-4 w-4" aria-hidden="true" />
         </a>
       )}
+
+      <EventCalendarButtons
+        variant="royal"
+        filename={filename}
+        event={{
+          title: `${title} — ${coupleNames}`,
+          date: event.date,
+          startTime: event.time,
+          endTime: event.endTime,
+          location: [event.venue, event.address].filter(Boolean).join(", "),
+          fallbackIso: event.date,
+        }}
+      />
     </article>
   );
 }
@@ -168,10 +190,14 @@ function EventTimelineBlock({
 export default function EventSection({
   akad,
   resepsi,
+  coupleNames = "Mempelai",
+  liveStream,
   chapterNumber = "04",
 }: {
   akad: EventInfo;
   resepsi: EventInfo;
+  coupleNames?: string;
+  liveStream?: InvitationLiveStreamContent;
   chapterNumber?: string;
 }) {
   return (
@@ -240,15 +266,25 @@ export default function EventSection({
               stepNumber="01"
               title="Akad Nikah"
               event={akad}
+              coupleNames={coupleNames}
+              filename="akad-nikah.ics"
               side="left"
             />
             <EventTimelineBlock
               stepNumber="02"
               title="Resepsi"
               event={resepsi}
+              coupleNames={coupleNames}
+              filename="resepsi.ics"
               side="right"
             />
           </div>
+
+          <LiveStreamPanel
+            variant="royal"
+            liveStream={liveStream}
+            coupleNames={coupleNames}
+          />
         </div>
       </div>
     </section>

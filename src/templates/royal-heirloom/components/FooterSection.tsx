@@ -6,10 +6,14 @@ import { TEMPLATE_ASSET_BASE } from "@/templates/royal-heirloom/config/wedding";
 export default function FooterSection({
   hashtag,
   footerText,
+  hidePoweredBy = false,
+  customFooterCredit,
   onBackToTop,
 }: {
   hashtag: string;
   footerText: string;
+  hidePoweredBy?: boolean;
+  customFooterCredit?: string;
   onBackToTop?: () => void;
 }) {
   return (
@@ -132,6 +136,17 @@ export default function FooterSection({
               <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
               Kembali ke Pembukaan
             </button>
+          )}
+
+          {(!hidePoweredBy || customFooterCredit?.trim()) && (
+            <p
+              className="font-body mt-8 text-[11px] tracking-wider opacity-70"
+              style={{ color: "var(--cover-ink-muted)" }}
+            >
+              {hidePoweredBy
+                ? customFooterCredit?.trim()
+                : "Powered by Flower Garden"}
+            </p>
           )}
         </div>
       </div>

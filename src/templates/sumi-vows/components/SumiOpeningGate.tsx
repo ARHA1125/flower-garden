@@ -13,12 +13,20 @@ export type SumiGatePhase = "sealed" | "unsealing" | "opened";
 interface SumiOpeningGateProps {
   phase: SumiGatePhase;
   guestName: string;
+  groomName?: string;
+  brideName?: string;
+  dateDisplay?: string;
+  locationDisplay?: string;
   onOpen: () => void;
 }
 
 export function SumiOpeningGate({
   phase,
   guestName,
+  groomName,
+  brideName,
+  dateDisplay,
+  locationDisplay,
   onOpen,
 }: SumiOpeningGateProps) {
   if (phase === "opened") return null;
@@ -72,11 +80,11 @@ export function SumiOpeningGate({
         <p className="sumi-eyebrow">Walimatul &apos;Urs / Undangan Pernikahan</p>
 
         <h1 id="sumi-gate-title" className="sumi-gate__title">
-          <span>{SUMI_WEDDING_CONFIG.groom.firstName}</span>
+          <span>{groomName || SUMI_WEDDING_CONFIG.groom.firstName}</span>
           <span className="sumi-gate__amp" aria-hidden="true">
             &amp;
           </span>
-          <span>{SUMI_WEDDING_CONFIG.bride.firstName}</span>
+          <span>{brideName || SUMI_WEDDING_CONFIG.bride.firstName}</span>
         </h1>
 
         <div className="sumi-gate__portrait-mat">
@@ -103,11 +111,11 @@ export function SumiOpeningGate({
         <div className="sumi-gate__meta">
           <span>
             <Calendar className="sumi-icon-sm" aria-hidden="true" />
-            {SUMI_WEDDING_CONFIG.dateDisplay}
+            {dateDisplay || SUMI_WEDDING_CONFIG.dateDisplay}
           </span>
           <span>
             <MapPin className="sumi-icon-sm" aria-hidden="true" />
-            Yogyakarta
+            {locationDisplay || "Yogyakarta"}
           </span>
         </div>
 

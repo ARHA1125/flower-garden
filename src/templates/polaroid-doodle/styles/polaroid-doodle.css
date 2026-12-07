@@ -69,6 +69,50 @@ body.ks-scroll-locked {
 .ks-shell {
   position: relative;
   min-height: 100dvh;
+  background-color: var(--ks-cotton);
+  color: var(--ks-ink);
+}
+
+.template-polaroid-doodle .ks-shell[data-polaroid-preset="butter"] {
+  --ks-cotton: #fefcf5;
+  --ks-paper: #fffdf7;
+  --ks-envelope: #f9f2df;
+  --ks-sky: #ede4cc;
+  --ks-sky-deep: #b59d6b;
+  --ks-butter: #f7de9c;
+  --ks-blush: #f5dfce;
+  --ks-sage-wash: #f5e6bf;
+  --ks-sage: #8a6421;
+  --ks-coral: #b35a2e;
+  --ks-coral-soft: #cf7b50;
+}
+
+.template-polaroid-doodle .ks-shell[data-polaroid-preset="dusty-rose"] {
+  --ks-cotton: #fdf9f9;
+  --ks-paper: #fffbfc;
+  --ks-envelope: #f7eceb;
+  --ks-sky: #ebdfea;
+  --ks-sky-deep: #b58fa8;
+  --ks-butter: #f6e4d6;
+  --ks-blush: #f7d6dc;
+  --ks-sage-wash: #f3dde0;
+  --ks-sage: #914756;
+  --ks-coral: #b24c63;
+  --ks-coral-soft: #cf7286;
+}
+
+.template-polaroid-doodle .ks-shell[data-polaroid-preset="sky"] {
+  --ks-cotton: #fafcff;
+  --ks-paper: #ffffff;
+  --ks-envelope: #eef3fa;
+  --ks-sky: #d5e4f7;
+  --ks-sky-deep: #7b9ec9;
+  --ks-butter: #e7eef8;
+  --ks-blush: #e4e8f5;
+  --ks-sage-wash: #dce8f7;
+  --ks-sage: #375e8a;
+  --ks-coral: #4d73a3;
+  --ks-coral-soft: #6e94c4;
 }
 
 .ks-skip-link {

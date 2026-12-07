@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500" role="img" aria-label="Royal Heirloom 3D Template Preview">
+  <defs>
+    <!-- Luxury Dark Envelope Gradients -->
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#171614" />
+      <stop offset="50%" stop-color="#0d0c0b" />
+      <stop offset="100%" stop-color="#090908" />
+    </linearGradient>
+    <linearGradient id="flapGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e1c19" />
+      <stop offset="100%" stop-color="#11100e" />
+    </linearGradient>
+    <linearGradient id="bottomFlapGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0b0a09" />
+      <stop offset="100%" stop-color="#181613" />
+    </linearGradient>
+
+    <!-- Gold Foil & Wax Seal Gradients -->
+    <linearGradient id="goldFoil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F2D788" />
+      <stop offset="45%" stop-color="#D4A843" />
+      <stop offset="100%" stop-color="#9A7218" />
+    </linearGradient>
+    <radialGradient id="waxSeal" cx="34%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#F5DF98" />
+      <stop offset="35%" stop-color="#D4A843" />
+      <stop offset="72%" stop-color="#B8860B" />
+      <stop offset="100%" stop-color="#7A5908" />
+    </radialGradient>
+    <filter id="sealShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.65" />
+    </filter>
+    <filter id="flapShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.5" />
+    </filter>
+
+    <!-- Refined Corner Filigree Ornament -->
+    <g id="cornerFiligree">
+      <path d="M 8 8 L 8 62 M 8 8 L 62 8" fill="none" stroke="url(#goldFoil)" stroke-width="1.2" stroke-opacity="0.7" />
+      <path d="M 14 14 L 14 48 M 14 14 L 48 14" fill="none" stroke="url(#goldFoil)" stroke-width="0.7" stroke-opacity="0.45" />
+      <!-- Botanical Scroll & Leaves -->
+      <path d="M 14 14 C 24 14, 34 18, 42 28 C 32 24, 24 24, 18 32 C 18 24, 16 18, 14 14 Z" fill="url(#goldFoil)" fill-opacity="0.22" stroke="url(#goldFoil)" stroke-width="0.9" stroke-opacity="0.75" />
+      <path d="M 20 12 C 30 6, 44 8, 54 14 C 44 16, 34 16, 20 12 Z" fill="url(#goldFoil)" fill-opacity="0.32" />
+      <path d="M 12 20 C 6 30, 8 44, 14 54 C 16 44, 16 34, 12 20 Z" fill="url(#goldFoil)" fill-opacity="0.32" />
+      <path d="M 24 24 C 32 26, 38 32, 40 40 C 32 38, 26 32, 24 24 Z" fill="url(#goldFoil)" fill-opacity="0.45" />
+      <circle cx="14" cy="14" r="2.2" fill="#F2D788" fill-opacity="0.85" />
+      <circle cx="46" cy="14" r="1.4" fill="#D4A843" fill-opacity="0.75" />
+      <circle cx="14" cy="46" r="1.4" fill="#D4A843" fill-opacity="0.75" />
+    </g>
+  </defs>
+
+  <!-- Base Dark Satin Background -->
+  <rect width="400" height="500" fill="url(#bgGrad)" />
+
+  <!-- Bottom Envelope Fold -->
+  <polygon points="0,500 200,238 400,500" fill="url(#bottomFlapGrad)" />
+  <polyline points="0,500 200,238 400,500" fill="none" stroke="#D4A843" stroke-opacity="0.32" stroke-width="1.2" />
+
+  <!-- Side Envelope Creases -->
+  <polyline points="0,0 200,260 400,0" fill="none" stroke="#D4A843" stroke-opacity="0.16" stroke-width="1" />
+
+  <!-- Top Triangular Envelope Flap -->
+  <polygon points="0,0 400,0 200,278" fill="url(#flapGrad)" filter="url(#flapShadow)" />
+  <polyline points="0,0 200,278 400,0" fill="none" stroke="url(#goldFoil)" stroke-opacity="0.55" stroke-width="1.4" />
+  <polyline points="12,0 200,264 388,0" fill="none" stroke="#D4A843" stroke-opacity="0.24" stroke-width="0.9" />
+
+  <!-- Outer Gold Hairline Frame -->
+  <rect x="14" y="14" width="372" height="472" fill="none" stroke="#D4A843" stroke-opacity="0.26" stroke-width="1" />
+
+  <!-- Top-Left & Bottom-Right Filigree Ornaments -->
+  <use href="#cornerFiligree" transform="translate(14, 14)" />
+  <use href="#cornerFiligree" transform="translate(386, 486) scale(-1, -1)" />
+
+  <!-- Top Interlocking Rings & Botanical Wreath Crest (replaces missing uHa3u box) -->
+  <g transform="translate(200, 96)">
+    <!-- Subtle Laurel Arcs -->
+    <path d="M -42 8 C -36 -14, -18 -26, -6 -28" fill="none" stroke="url(#goldFoil)" stroke-width="1.1" stroke-opacity="0.7" />
+    <path d="M 42 8 C 36 -14, 18 -26, 6 -28" fill="none" stroke="url(#goldFoil)" stroke-width="1.1" stroke-opacity="0.7" />
+    <path d="M -36 -4 C -44 -6, -48 -12, -46 -18 C -40 -14, -36 -10, -36 -4 Z" fill="#D4A843" fill-opacity="0.45" />
+    <path d="M 36 -4 C 44 -6, 48 -12, 46 -18 C 40 -14, 36 -10, 36 -4 Z" fill="#D4A843" fill-opacity="0.45" />
+    <path d="M -26 -16 C -30 -24, -28 -30, -22 -32 C -20 -26, -22 -20, -26 -16 Z" fill="#D4A843" fill-opacity="0.4" />
+    <path d="M 26 -16 C 30 -24, 28 -30, 22 -32 C 20 -26, 22 -20, 26 -16 Z" fill="#D4A843" fill-opacity="0.4" />
+    <!-- Interlocking Wedding Rings -->
+    <circle cx="-9" cy="0" r="14" fill="none" stroke="url(#goldFoil)" stroke-width="2.2" />
+    <circle cx="9" cy="0" r="14" fill="none" stroke="#F2D788" stroke-width="2.2" />
+    <!-- Crown Diamond Accent -->
+    <polygon points="0,-24 3.5,-19 0,-14 -3.5,-19" fill="#F2D788" />
+  </g>
+
+  <!-- Eyebrow Header -->
+  <line x1="66" y1="136" x2="104" y2="136" stroke="#D4A843" stroke-opacity="0.85" stroke-width="1" />
+  <text x="200" y="140" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="500" letter-spacing="2.8" fill="#D4A843">
+    UNDANGAN PERNIKAHAN
+  </text>
+  <line x1="296" y1="136" x2="334" y2="136" stroke="#D4A843" stroke-opacity="0.85" stroke-width="1" />
+
+  <!-- Couple Names -->
+  <text x="200" y="182" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="600" fill="#FFFFFF">
+    Naruto <tspan fill="#D4A843" font-style="italic" font-weight="400">&amp;</tspan> Hinata
+  </text>
+
+  <!-- Embossed Gold Wax Seal -->
+  <g transform="translate(200, 250)" filter="url(#sealShadow)">
+    <circle cx="0" cy="0" r="36" fill="url(#waxSeal)" stroke="#F5DF98" stroke-opacity="0.55" stroke-width="1.6" />
+    <circle cx="0" cy="0" r="28" fill="none" stroke="#483008" stroke-opacity="0.45" stroke-width="1.1" />
+    <text x="0" y="6" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="18" font-weight="600" letter-spacing="1.5" fill="#2D1E06">
+      N&amp;H
+    </text>
+  </g>
+
+  <!-- Event Date -->
+  <text x="200" y="318" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" letter-spacing="0.4" fill="#CFC8B8">
+    Senin, 15 Juni 2026
+  </text>
+
+  <!-- Golden Diamond Divider (replaces missing J1Q1YU box) -->
+  <g transform="translate(200, 336)">
+    <line x1="-76" y1="0" x2="-12" y2="0" stroke="url(#goldFoil)" stroke-opacity="0.65" stroke-width="1" />
+    <line x1="12" y1="0" x2="76" y2="0" stroke="url(#goldFoil)" stroke-opacity="0.65" stroke-width="1" />
+    <polygon points="0,-5 6,0 0,5 -6,0" fill="none" stroke="#F2D788" stroke-width="1.2" />
+    <circle cx="0" cy="0" r="1.8" fill="#F2D788" />
+    <circle cx="-18" cy="0" r="1.2" fill="#D4A843" fill-opacity="0.7" />
+    <circle cx="18" cy="0" r="1.2" fill="#D4A843" fill-opacity="0.7" />
+  </g>
+
+  <!-- Guest Addressing -->
+  <text x="200" y="366" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#BEB6A4">
+    Kepada Yth. Bapak/Ibu/Saudara/i
+  </text>
+  <text x="200" y="394" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="500" fill="#FFFFFF">
+    Tamu Undangan
+  </text>
+
+  <!-- Primary Gold CTA Pill -->
+  <g transform="translate(104, 418)">
+    <rect x="0" y="0" width="192" height="40" rx="20" fill="#D4A843" />
+    <!-- Minimalist Envelope Icon -->
+    <g transform="translate(34, 13)" fill="none" stroke="#0a0a0a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0" y="2" width="14" height="10" rx="1.5" />
+      <polyline points="0.5,3 7,8 13.5,3" />
+    </g>
+    <text x="108" y="24" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" letter-spacing="0.4" fill="#0a0a0a">
+      Buka Undangan
+    </text>
+  </g>
+</svg>

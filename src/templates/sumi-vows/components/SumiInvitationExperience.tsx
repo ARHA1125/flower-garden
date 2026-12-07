@@ -28,9 +28,13 @@ import {
   X,
 } from "lucide-react";
 import {
+  isSumiThemePresetKey,
   SUMI_CHAPTERS,
   SUMI_VECTOR_BASE,
   SUMI_WEDDING_CONFIG,
+  type SumiGalleryPlate,
+  type SumiGiftAccount,
+  type SumiStoryBeat,
 } from "@/templates/sumi-vows/config/wedding";
 import { useSumiChoreography } from "@/templates/sumi-vows/hooks/useSumiChoreography";
 import {
@@ -51,6 +55,17 @@ import {
   SumiMusicPlayer,
   type SumiMusicHandle,
 } from "@/templates/sumi-vows/components/SumiMusicPlayer";
+import { apiFetch, type DynamicInvitationOverride } from "@/lib/api";
+import {
+  formatDisplayDate,
+  formatTimeRange,
+  resolveEventIsoTimestamp,
+} from "@/lib/invitation-helpers";
+import {
+  EventCalendarButtons,
+  LiveStreamPanel,
+} from "@/components/EventExtras";
+import type { GuestMessage } from "@/templates/royal-heirloom/lib/types";
 
 interface CountdownParts {
   days: string;
@@ -129,18 +144,234 @@ function getReducedMotionServerSnapshot(): boolean {
   return false;
 }
 
-export function SumiInvitationExperience() {
+const ROMAN_NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"] as const;
+const MOTIF_CYCLE = ["blossom", "cranes", "pavilion", "lanterns"] as const;
+const PANEL_STYLES = ["deckled", "etched", "wash"] as const;
+const GALLERY_LAYOUTS = ["wide", "tall", "standard", "standard", "tall", "wide"] as const;
+
+export function SumiInvitationExperience({
+  presetKey,
+  override,
+  initialMessages,
+}: {
+  presetKey?: string;
+  override?: DynamicInvitationOverride;
+  initialMessages?: GuestMessage[];
+} = {}) {
+  const activePreset = isSumiThemePresetKey(presetKey)
+    ? presetKey
+    : isSumiThemePresetKey(override?.themePreset)
+      ? override.themePreset
+      : "vermilion";
   const storyRootRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<SumiCanvasStageHandle | null>(null);
   const musicRef = useRef<SumiMusicHandle | null>(null);
   const progressBarRef = useRef<HTMLSpanElement | null>(null);
   const mobileProgressBarRef = useRef<HTMLSpanElement | null>(null);
 
-  const guestName = useSyncExternalStore(
+  const urlGuestName = useSyncExternalStore(
     subscribeGuestName,
     getGuestNameSnapshot,
     getGuestNameServerSnapshot
   );
+  const guestName = override?.guestName?.trim() || urlGuestName;
+
+  const content = override?.content;
+  const coupleContent = content?.couple;
+  const akadContent = content?.events?.akad;
+  const resepsiContent = content?.events?.resepsi;
+  const featureFlags = content?.features;
+
+  const featureMusic = featureFlags?.music ?? true;
+  const featureThreeD = featureFlags?.threeD ?? true;
+  const featureCountdown = featureFlags?.countdown ?? true;
+  const featureGallery = featureFlags?.gallery ?? true;
+  const featureGifts = featureFlags?.gifts ?? true;
+  const featureRsvp = featureFlags?.rsvp ?? true;
+  const featureGuestBook = featureFlags?.guestBook ?? true;
+
+  const groomFirst =
+    override?.groomName?.trim() || SUMI_WEDDING_CONFIG.groom.firstName;
+  const groomFull =
+    override?.groomFullName?.trim() ||
+    override?.groomName?.trim() ||
+    SUMI_WEDDING_CONFIG.groom.fullName;
+  const groomParents =
+    coupleContent?.groomFather || coupleContent?.groomMother
+      ? [coupleContent.groomFather, coupleContent.groomMother]
+          .filter(Boolean)
+          .join(" & ")
+      : SUMI_WEDDING_CONFIG.groom.parents;
+  const groomBirthOrder =
+    coupleContent?.groomChildOrder?.trim() ||
+    SUMI_WEDDING_CONFIG.groom.birthOrder;
+  const groomOrigin =
+    coupleContent?.groomOrigin?.trim() || SUMI_WEDDING_CONFIG.groom.origin;
+  const groomBio =
+    coupleContent?.groomBio?.trim() || SUMI_WEDDING_CONFIG.groom.bio;
+  const groomHandle =
+    coupleContent?.groomInstagram?.trim() || SUMI_WEDDING_CONFIG.groom.handle;
+  const groomPhoto =
+    coupleContent?.groomPhoto?.trim() || SUMI_WEDDING_CONFIG.groom.photo;
+
+  const brideFirst =
+    override?.brideName?.trim() || SUMI_WEDDING_CONFIG.bride.firstName;
+  const brideFull =
+    override?.brideFullName?.trim() ||
+    override?.brideName?.trim() ||
+    SUMI_WEDDING_CONFIG.bride.fullName;
+  const brideParents =
+    coupleContent?.brideFather || coupleContent?.brideMother
+      ? [coupleContent.brideFather, coupleContent.brideMother]
+          .filter(Boolean)
+          .join(" & ")
+      : SUMI_WEDDING_CONFIG.bride.parents;
+  const brideBirthOrder =
+    coupleContent?.brideChildOrder?.trim() ||
+    SUMI_WEDDING_CONFIG.bride.birthOrder;
+  const brideOrigin =
+    coupleContent?.brideOrigin?.trim() || SUMI_WEDDING_CONFIG.bride.origin;
+  const brideBio =
+    coupleContent?.brideBio?.trim() || SUMI_WEDDING_CONFIG.bride.bio;
+  const brideHandle =
+    coupleContent?.brideInstagram?.trim() || SUMI_WEDDING_CONFIG.bride.handle;
+  const bridePhoto =
+    coupleContent?.bridePhoto?.trim() || SUMI_WEDDING_CONFIG.bride.photo;
+
+  const coverPhotoSrc =
+    coupleContent?.coverPhoto?.trim() || SUMI_WEDDING_CONFIG.coverPhoto.src;
+
+  const coupleShort =
+    override?.groomName || override?.brideName
+      ? `${groomFirst} & ${brideFirst}`
+      : SUMI_WEDDING_CONFIG.coupleShort;
+
+  const akadDateRaw =
+    akadContent?.date?.trim() || override?.eventDate?.trim() || "";
+  const dateDisplay = formatDisplayDate(
+    akadDateRaw,
+    SUMI_WEDDING_CONFIG.dateDisplay
+  );
+  const akadTimeDisplay = formatTimeRange(
+    akadContent?.startTime?.trim() || override?.eventTime?.trim(),
+    akadContent?.endTime?.trim(),
+    SUMI_WEDDING_CONFIG.events.akad.time
+  );
+  const akadVenueDisplay =
+    akadContent?.venue?.trim() ||
+    override?.location?.trim() ||
+    SUMI_WEDDING_CONFIG.events.akad.venue;
+  const akadAddressDisplay =
+    akadContent?.address?.trim() ||
+    override?.location?.trim() ||
+    SUMI_WEDDING_CONFIG.events.akad.address;
+  const akadMapsDisplay =
+    akadContent?.mapsUrl?.trim() ||
+    override?.mapsUrl?.trim() ||
+    SUMI_WEDDING_CONFIG.events.akad.mapsUrl;
+  const akadDressCodeDisplay =
+    akadContent?.dressCode?.trim() || SUMI_WEDDING_CONFIG.events.akad.dressCode;
+
+  const resepsiDateRaw = resepsiContent?.date?.trim() || akadDateRaw;
+  const resepsiDateDisplay = formatDisplayDate(
+    resepsiDateRaw,
+    SUMI_WEDDING_CONFIG.events.reception.date
+  );
+  const resepsiTimeDisplay = formatTimeRange(
+    resepsiContent?.startTime?.trim() || override?.eventTime?.trim(),
+    resepsiContent?.endTime?.trim(),
+    SUMI_WEDDING_CONFIG.events.reception.time
+  );
+  const resepsiVenueDisplay =
+    resepsiContent?.venue?.trim() ||
+    override?.location?.trim() ||
+    SUMI_WEDDING_CONFIG.events.reception.venue;
+  const resepsiAddressDisplay =
+    resepsiContent?.address?.trim() ||
+    override?.location?.trim() ||
+    SUMI_WEDDING_CONFIG.events.reception.address;
+  const resepsiMapsDisplay =
+    resepsiContent?.mapsUrl?.trim() ||
+    override?.mapsUrl?.trim() ||
+    SUMI_WEDDING_CONFIG.events.reception.mapsUrl;
+  const resepsiDressCodeDisplay =
+    resepsiContent?.dressCode?.trim() ||
+    SUMI_WEDDING_CONFIG.events.reception.dressCode;
+
+  const locationDisplay =
+    akadContent?.venue?.trim() ||
+    override?.location?.trim() ||
+    SUMI_WEDDING_CONFIG.locationShort;
+  const musicSrcDisplay =
+    override?.musicUrl?.trim() || SUMI_WEDDING_CONFIG.music.src;
+  const hashtagDisplay =
+    override?.hashtag?.trim() || SUMI_WEDDING_CONFIG.hashtag;
+  const countdownTargetIso = resolveEventIsoTimestamp(
+    akadDateRaw,
+    akadContent?.startTime?.trim() || override?.eventTime?.trim(),
+    SUMI_WEDDING_CONFIG.weddingDateISO
+  );
+
+  const openingVerse =
+    content?.quotes && content.quotes.length > 0 && content.quotes[0].text
+      ? {
+          eyebrow: SUMI_WEDDING_CONFIG.openingVerse.eyebrow,
+          quote: content.quotes[0].text,
+          source: content.quotes[0].source || "",
+        }
+      : SUMI_WEDDING_CONFIG.openingVerse;
+
+  const storyBeats: readonly SumiStoryBeat[] =
+    content?.story && content.story.length > 0
+      ? content.story.map((item, idx) => ({
+          id: item.id || `beat-${idx + 1}`,
+          numeral: ROMAN_NUMERALS[idx] ?? String(idx + 1),
+          year: item.phaseLabel || `Babak ${idx + 1}`,
+          title: item.title || "Momen Spesial",
+          body: item.description || "",
+          note: item.note || item.phaseLabel || "",
+          photo:
+            item.photo?.trim() ||
+            SUMI_WEDDING_CONFIG.storyBeats[
+              idx % SUMI_WEDDING_CONFIG.storyBeats.length
+            ].photo,
+          photoAlt: item.title || `Momen kisah ${idx + 1}`,
+          fallbackMotif: MOTIF_CYCLE[idx % MOTIF_CYCLE.length],
+          align: idx % 2 === 0 ? "left" : "right",
+          motion: idx % 2 === 0 ? "slide-left" : "slide-right",
+          panelStyle: PANEL_STYLES[idx % PANEL_STYLES.length],
+        }))
+      : SUMI_WEDDING_CONFIG.storyBeats;
+
+  const galleryPlates: readonly SumiGalleryPlate[] =
+    content?.gallery && content.gallery.length > 0
+      ? content.gallery.map((item, idx) => ({
+          id: `plate-${idx + 1}`,
+          plateNumber: `Bingkai ${String(idx + 1).padStart(2, "0")}`,
+          title: item.caption || `Momen ${idx + 1}`,
+          location: item.location || locationDisplay,
+          year: akadDateRaw.slice(0, 4) || "2026",
+          caption: item.caption || "",
+          photo: item.url,
+          photoAlt: item.caption || `Foto galeri ${idx + 1}`,
+          layout: GALLERY_LAYOUTS[idx % GALLERY_LAYOUTS.length],
+          motif: MOTIF_CYCLE[idx % MOTIF_CYCLE.length],
+        }))
+      : SUMI_WEDDING_CONFIG.galleryPlates;
+
+  const giftAccounts: readonly SumiGiftAccount[] =
+    content?.gifts?.banks && content.gifts.banks.length > 0
+      ? content.gifts.banks.map((b, idx) => ({
+          id: `bank-${idx + 1}`,
+          bank: b.bankName,
+          accountNumber: b.accountNumber,
+          accountHolder: b.accountHolder,
+        }))
+      : SUMI_WEDDING_CONFIG.gifts.accounts;
+  const giftsIntro =
+    content?.gifts?.intro?.trim() || SUMI_WEDDING_CONFIG.gifts.intro;
+  const giftQrisUrl = content?.gifts?.qrisUrl?.trim();
+  const giftShipping = content?.gifts?.address;
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -169,17 +400,37 @@ export function SumiInvitationExperience() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [wishes, setWishes] = useState<GuestMessage[]>(
+    () => initialMessages ?? []
+  );
 
   // RSVP state
   const [rsvpName, setRsvpName] = useState("");
   const [rsvpAttendance, setRsvpAttendance] = useState("hadir");
-  const [rsvpGuests, setRsvpGuests] = useState("2");
+  const [rsvpGuests, setRsvpGuests] = useState("1");
   const [rsvpMessage, setRsvpMessage] = useState("");
+  const [rsvpHoneypot, setRsvpHoneypot] = useState("");
   const [rsvpSubmitting, setRsvpSubmitting] = useState(false);
   const [rsvpStatus, setRsvpStatus] = useState<{
     kind: "idle" | "error" | "success";
     text: string;
   }>({ kind: "idle", text: "" });
+
+  const effectiveMaxPax =
+    typeof override?.guestMaxPax === "number" && override.guestMaxPax >= 1
+      ? override.guestMaxPax
+      : 4;
+  const sumiGuestOptions: readonly SumiSelectOption[] =
+    effectiveMaxPax <= 4
+      ? GUEST_COUNT_OPTIONS.slice(0, effectiveMaxPax)
+      : Array.from({ length: effectiveMaxPax }, (_, idx) => ({
+          value: String(idx + 1),
+          label: `${idx + 1} Tamu`,
+          hint: GUEST_COUNT_OPTIONS[idx]?.hint ?? `Reservasi ${idx + 1} tamu`,
+        }));
+  const clampedRsvpGuests = String(
+    Math.min(Math.max(1, Number(rsvpGuests) || 1), effectiveMaxPax)
+  );
 
   // Zero-rerender scroll progress sync straight to WebGL engine + GPU progress bars
   const handleScrollProgress = useCallback((progress: number) => {
@@ -255,16 +506,16 @@ export function SumiInvitationExperience() {
   // Live hydration-safe countdown tick
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => {
-      setCountdown(computeCountdown(SUMI_WEDDING_CONFIG.weddingDateISO));
+      setCountdown(computeCountdown(countdownTargetIso));
     });
     const timer = window.setInterval(() => {
-      setCountdown(computeCountdown(SUMI_WEDDING_CONFIG.weddingDateISO));
+      setCountdown(computeCountdown(countdownTargetIso));
     }, 1000);
     return () => {
       window.cancelAnimationFrame(raf);
       window.clearInterval(timer);
     };
-  }, []);
+  }, [countdownTargetIso]);
 
   // Native smooth auto-scroll (immediately yields to wheel, touch, or keyboard)
   useEffect(() => {
@@ -309,7 +560,7 @@ export function SumiInvitationExperience() {
   // Lightbox keyboard navigation
   useEffect(() => {
     if (lightboxIndex === null) return;
-    const total = SUMI_WEDDING_CONFIG.galleryPlates.length;
+    const total = galleryPlates.length;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setLightboxIndex(null);
@@ -325,7 +576,7 @@ export function SumiInvitationExperience() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [lightboxIndex]);
+  }, [lightboxIndex, galleryPlates.length]);
 
   const handleJumpToChapter = useCallback(
     (id: string) => {
@@ -423,27 +674,46 @@ export function SumiInvitationExperience() {
     setRsvpStatus({ kind: "idle", text: "" });
 
     try {
-      const response = await fetch("/api/rsvp", {
+      const response = await apiFetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          invitation_id: override?.invitationId,
+          guestCode: override?.guestCode,
           name: trimmedName,
           attendance: rsvpAttendance,
-          guests: rsvpAttendance === "hadir" ? Number(rsvpGuests) : 0,
+          guests: rsvpAttendance === "hadir" ? Number(clampedRsvpGuests) : 0,
           message: rsvpMessage.trim(),
+          website: rsvpHoneypot,
         }),
       });
 
       if (!response.ok) {
         const data = (await response.json().catch(() => null)) as {
+          message?: string;
           error?: string;
         } | null;
         throw new Error(
-          data?.error || "Maaf, konfirmasi belum dapat disimpan saat ini."
+          data?.message ||
+            data?.error ||
+            "Maaf, konfirmasi belum dapat disimpan saat ini."
         );
       }
 
       stageRef.current?.triggerCelebrationChime();
+      if (rsvpMessage.trim()) {
+        setWishes((prev) => [
+          {
+            id: `wish-${Date.now()}`,
+            invitation_id: override?.invitationId ?? "",
+            name: trimmedName,
+            message: rsvpMessage.trim(),
+            is_visible: true,
+            created_at: new Date().toISOString(),
+          },
+          ...prev,
+        ]);
+      }
       setRsvpStatus({
         kind: "success",
         text: `Jazakumullahu khairan, ${trimmedName}. Konfirmasi kehadiran dan doa Anda telah tersimpan.`,
@@ -460,35 +730,39 @@ export function SumiInvitationExperience() {
     }
   };
 
-  const currentStoryBeat =
-    SUMI_WEDDING_CONFIG.storyBeats[activeStoryBeat] ??
-    SUMI_WEDDING_CONFIG.storyBeats[0];
+  const currentStoryBeat = storyBeats[activeStoryBeat] ?? storyBeats[0];
 
   const activeLightboxPlate =
-    lightboxIndex !== null
-      ? SUMI_WEDDING_CONFIG.galleryPlates[lightboxIndex]
-      : null;
+    lightboxIndex !== null ? galleryPlates[lightboxIndex] : null;
 
   return (
-    <div className="sumi-shell">
+    <div className="sumi-shell" data-sumi-preset={activePreset}>
       {gatePhase === "opened" && (
         <a href="#story" className="sumi-skip-link">
           Lewati ke kisah kami
         </a>
       )}
 
-      <SumiCanvasStage ref={stageRef} calmMotion={calmMotion} />
+      {featureThreeD && (
+        <SumiCanvasStage ref={stageRef} calmMotion={calmMotion} presetKey={activePreset} />
+      )}
 
-      <SumiMusicPlayer
-        ref={musicRef}
-        src={SUMI_WEDDING_CONFIG.music.src}
-        title={SUMI_WEDDING_CONFIG.music.title}
-        onStateChange={handleMusicStateChange}
-      />
+      {featureMusic && (
+        <SumiMusicPlayer
+          ref={musicRef}
+          src={musicSrcDisplay}
+          title={SUMI_WEDDING_CONFIG.music.title}
+          onStateChange={handleMusicStateChange}
+        />
+      )}
 
       <SumiOpeningGate
         phase={gatePhase}
         guestName={guestName}
+        groomName={groomFirst}
+        brideName={brideFirst}
+        dateDisplay={dateDisplay}
+        locationDisplay={locationDisplay}
         onOpen={handleOpenInvitation}
       />
 
@@ -565,11 +839,11 @@ export function SumiInvitationExperience() {
                     data-reveal="line-rise"
                     style={revealDelayStyle(150)}
                   >
-                    <span>{SUMI_WEDDING_CONFIG.groom.firstName}</span>
+                    <span>{groomFirst}</span>
                     <span className="sumi-cover-title__amp" aria-hidden="true">
                       &amp;
                     </span>
-                    <span>{SUMI_WEDDING_CONFIG.bride.firstName}</span>
+                    <span>{brideFirst}</span>
                   </h1>
 
                   <p
@@ -587,11 +861,11 @@ export function SumiInvitationExperience() {
                   >
                     <span className="sumi-meta-pill">
                       <Calendar className="sumi-icon-sm" aria-hidden="true" />
-                      {SUMI_WEDDING_CONFIG.dateDisplay}
+                      {dateDisplay}
                     </span>
                     <span className="sumi-meta-pill">
                       <MapPin className="sumi-icon-sm" aria-hidden="true" />
-                      {SUMI_WEDDING_CONFIG.locationShort}
+                      {locationDisplay}
                     </span>
                   </div>
 
@@ -629,8 +903,8 @@ export function SumiInvitationExperience() {
                   style={revealDelayStyle(180)}
                 >
                   <SumiPhotoFrame
-                    src={SUMI_WEDDING_CONFIG.coverPhoto.src}
-                    alt={SUMI_WEDDING_CONFIG.coverPhoto.alt}
+                    src={coverPhotoSrc}
+                    alt={`Potret ${coupleShort}`}
                     fallbackMotif="cranes"
                     sizes="(max-width: 900px) 92vw, 420px"
                     priority
@@ -653,13 +927,13 @@ export function SumiInvitationExperience() {
                     {SUMI_WEDDING_CONFIG.salamPembuka}
                   </p>
                   <p className="sumi-eyebrow">
-                    {SUMI_WEDDING_CONFIG.openingVerse.eyebrow}
+                    {openingVerse.eyebrow}
                   </p>
                   <blockquote className="sumi-verse-callout__quote">
-                    &ldquo;{SUMI_WEDDING_CONFIG.openingVerse.quote}&rdquo;
+                    &ldquo;{openingVerse.quote}&rdquo;
                   </blockquote>
                   <p className="sumi-verse-callout__source">
-                    {SUMI_WEDDING_CONFIG.openingVerse.source}
+                    {openingVerse.source}
                   </p>
                   <div className="sumi-rule-wrap" data-reveal="rule-draw">
                     <Image
@@ -686,7 +960,7 @@ export function SumiInvitationExperience() {
                   <div className="sumi-sticky-column">
                     <div className="sumi-sticky-stage" aria-live="polite">
                       <div className="sumi-sticky-stage__viewport">
-                        {SUMI_WEDDING_CONFIG.storyBeats.map((beat, idx) => (
+                        {storyBeats.map((beat, idx) => (
                           <div
                             key={beat.id}
                             className={`sumi-sticky-stage__slide ${
@@ -720,7 +994,7 @@ export function SumiInvitationExperience() {
                           role="tablist"
                           aria-label="Babak perjalanan cinta"
                         >
-                          {SUMI_WEDDING_CONFIG.storyBeats.map((beat, idx) => (
+                          {storyBeats.map((beat, idx) => (
                             <button
                               key={beat.id}
                               type="button"
@@ -741,7 +1015,7 @@ export function SumiInvitationExperience() {
 
                   {/* Scrolling Story Beats */}
                   <div className="sumi-story-beats">
-                    {SUMI_WEDDING_CONFIG.storyBeats.map((beat, idx) => {
+                    {storyBeats.map((beat, idx) => {
                       const isActive = idx === activeStoryBeat;
                       return (
                         <article
@@ -808,33 +1082,33 @@ export function SumiInvitationExperience() {
                       data-parallax="0.16"
                     >
                       <SumiPhotoFrame
-                        src={SUMI_WEDDING_CONFIG.groom.photo}
-                        alt={SUMI_WEDDING_CONFIG.groom.photoAlt}
+                        src={groomPhoto}
+                        alt={`Potret ${groomFull}`}
                         fallbackMotif="pavilion"
                         sizes="(max-width: 860px) 92vw, 460px"
                         objectPosition="center 18%"
                         className="sumi-portrait-photo"
                       />
                       <span className="sumi-portrait-badge" aria-hidden="true">
-                        {SUMI_WEDDING_CONFIG.groom.monogram}
+                        {groomFirst.charAt(0).toUpperCase()}
                       </span>
                     </div>
                     <div className="sumi-portrait-card__copy">
                       <p className="sumi-eyebrow">
-                        Mempelai Pria / {SUMI_WEDDING_CONFIG.groom.origin}
+                        Mempelai Pria / {groomOrigin}
                       </p>
                       <h3 className="sumi-portrait-card__name">
-                        {SUMI_WEDDING_CONFIG.groom.fullName}
+                        {groomFull}
                       </h3>
                       <p className="sumi-portrait-card__lineage">
-                        {SUMI_WEDDING_CONFIG.groom.birthOrder}{" "}
-                        <strong>{SUMI_WEDDING_CONFIG.groom.parents}</strong>
+                        {groomBirthOrder}{" "}
+                        <strong>{groomParents}</strong>
                       </p>
                       <p className="sumi-portrait-card__bio">
-                        {SUMI_WEDDING_CONFIG.groom.bio}
+                        {groomBio}
                       </p>
                       <span className="sumi-handle">
-                        {SUMI_WEDDING_CONFIG.groom.handle}
+                        {groomHandle}
                       </span>
                     </div>
                   </article>
@@ -851,8 +1125,8 @@ export function SumiInvitationExperience() {
                       style={revealDelayStyle(140)}
                     >
                       <SumiPhotoFrame
-                        src={SUMI_WEDDING_CONFIG.bride.photo}
-                        alt={SUMI_WEDDING_CONFIG.bride.photoAlt}
+                        src={bridePhoto}
+                        alt={`Potret ${brideFull}`}
                         fallbackMotif="blossom"
                         sizes="(max-width: 860px) 92vw, 460px"
                         objectPosition="center 18%"
@@ -862,25 +1136,25 @@ export function SumiInvitationExperience() {
                         className="sumi-portrait-badge sumi-portrait-badge--vermilion"
                         aria-hidden="true"
                       >
-                        {SUMI_WEDDING_CONFIG.bride.monogram}
+                        {brideFirst.charAt(0).toUpperCase()}
                       </span>
                     </div>
                     <div className="sumi-portrait-card__copy">
                       <p className="sumi-eyebrow">
-                        Mempelai Wanita / {SUMI_WEDDING_CONFIG.bride.origin}
+                        Mempelai Wanita / {brideOrigin}
                       </p>
                       <h3 className="sumi-portrait-card__name">
-                        {SUMI_WEDDING_CONFIG.bride.fullName}
+                        {brideFull}
                       </h3>
                       <p className="sumi-portrait-card__lineage">
-                        {SUMI_WEDDING_CONFIG.bride.birthOrder}{" "}
-                        <strong>{SUMI_WEDDING_CONFIG.bride.parents}</strong>
+                        {brideBirthOrder}{" "}
+                        <strong>{brideParents}</strong>
                       </p>
                       <p className="sumi-portrait-card__bio">
-                        {SUMI_WEDDING_CONFIG.bride.bio}
+                        {brideBio}
                       </p>
                       <span className="sumi-handle">
-                        {SUMI_WEDDING_CONFIG.bride.handle}
+                        {brideHandle}
                       </span>
                     </div>
                   </article>
@@ -931,14 +1205,14 @@ export function SumiInvitationExperience() {
                           />
                           Hari
                         </dt>
-                        <dd>{SUMI_WEDDING_CONFIG.events.akad.date}</dd>
+                        <dd>{dateDisplay}</dd>
                       </div>
                       <div className="sumi-event-detail">
                         <dt>
                           <Clock className="sumi-icon-sm" aria-hidden="true" />
                           Waktu
                         </dt>
-                        <dd>{SUMI_WEDDING_CONFIG.events.akad.time}</dd>
+                        <dd>{akadTimeDisplay}</dd>
                       </div>
                       <div className="sumi-event-detail">
                         <dt>
@@ -946,18 +1220,16 @@ export function SumiInvitationExperience() {
                           Lokasi
                         </dt>
                         <dd>
-                          <strong>
-                            {SUMI_WEDDING_CONFIG.events.akad.venue}
-                          </strong>
-                          <span>{SUMI_WEDDING_CONFIG.events.akad.address}</span>
+                          <strong>{akadVenueDisplay}</strong>
+                          <span>{akadAddressDisplay}</span>
                         </dd>
                       </div>
                     </dl>
                     <p className="sumi-event-card__dress">
-                      Busana: {SUMI_WEDDING_CONFIG.events.akad.dressCode}
+                      Busana: {akadDressCodeDisplay}
                     </p>
                     <a
-                      href={SUMI_WEDDING_CONFIG.events.akad.mapsUrl}
+                      href={akadMapsDisplay}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="sumi-event-link"
@@ -968,6 +1240,22 @@ export function SumiInvitationExperience() {
                         aria-hidden="true"
                       />
                     </a>
+                    <EventCalendarButtons
+                      variant="sumi"
+                      filename="akad-nikah.ics"
+                      event={{
+                        title: `Akad Nikah — ${groomFirst} & ${brideFirst}`,
+                        date: akadDateRaw,
+                        startTime:
+                          akadContent?.startTime?.trim() ||
+                          override?.eventTime?.trim(),
+                        endTime: akadContent?.endTime?.trim(),
+                        location: [akadVenueDisplay, akadAddressDisplay]
+                          .filter(Boolean)
+                          .join(", "),
+                        fallbackIso: SUMI_WEDDING_CONFIG.weddingDateISO,
+                      }}
+                    />
                   </article>
 
                   {/* Deep Sumi-Charcoal Reception Card */}
@@ -996,14 +1284,14 @@ export function SumiInvitationExperience() {
                           />
                           Hari
                         </dt>
-                        <dd>{SUMI_WEDDING_CONFIG.events.reception.date}</dd>
+                        <dd>{resepsiDateDisplay}</dd>
                       </div>
                       <div className="sumi-event-detail">
                         <dt>
                           <Clock className="sumi-icon-sm" aria-hidden="true" />
                           Waktu
                         </dt>
-                        <dd>{SUMI_WEDDING_CONFIG.events.reception.time}</dd>
+                        <dd>{resepsiTimeDisplay}</dd>
                       </div>
                       <div className="sumi-event-detail">
                         <dt>
@@ -1011,20 +1299,16 @@ export function SumiInvitationExperience() {
                           Lokasi
                         </dt>
                         <dd>
-                          <strong>
-                            {SUMI_WEDDING_CONFIG.events.reception.venue}
-                          </strong>
-                          <span>
-                            {SUMI_WEDDING_CONFIG.events.reception.address}
-                          </span>
+                          <strong>{resepsiVenueDisplay}</strong>
+                          <span>{resepsiAddressDisplay}</span>
                         </dd>
                       </div>
                     </dl>
                     <p className="sumi-event-card__dress sumi-event-card__dress--dark">
-                      Busana: {SUMI_WEDDING_CONFIG.events.reception.dressCode}
+                      Busana: {resepsiDressCodeDisplay}
                     </p>
                     <a
-                      href={SUMI_WEDDING_CONFIG.events.reception.mapsUrl}
+                      href={resepsiMapsDisplay}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="sumi-event-link sumi-event-link--dark"
@@ -1035,12 +1319,35 @@ export function SumiInvitationExperience() {
                         aria-hidden="true"
                       />
                     </a>
+                    <EventCalendarButtons
+                      variant="sumi-dark"
+                      filename="resepsi.ics"
+                      event={{
+                        title: `Resepsi — ${groomFirst} & ${brideFirst}`,
+                        date: resepsiDateRaw,
+                        startTime:
+                          resepsiContent?.startTime?.trim() ||
+                          override?.eventTime?.trim(),
+                        endTime: resepsiContent?.endTime?.trim(),
+                        location: [resepsiVenueDisplay, resepsiAddressDisplay]
+                          .filter(Boolean)
+                          .join(", "),
+                        fallbackIso: SUMI_WEDDING_CONFIG.weddingDateISO,
+                      }}
+                    />
                   </article>
                 </div>
+
+                <LiveStreamPanel
+                  variant="sumi"
+                  liveStream={content?.liveStream}
+                  coupleNames={`${groomFirst} & ${brideFirst}`}
+                />
               </div>
             </section>
 
             {/* 05. HITUNG MUNDUR & GEMA DOA INTERAKTIF */}
+            {featureCountdown && (
             <section id="chime" className="sumi-section">
               <div className="sumi-container">
                 <div className="sumi-chime-stage" data-reveal="seal-stamp">
@@ -1112,6 +1419,7 @@ export function SumiInvitationExperience() {
                 </div>
               </div>
             </section>
+            )}
 
             <div className="sumi-chapter-break" aria-hidden="true">
               <span
@@ -1120,7 +1428,8 @@ export function SumiInvitationExperience() {
               />
             </div>
 
-            {/* 06. ALBUM 8 FOTO */}
+            {/* 06. ALBUM FOTO */}
+            {featureGallery && (
             <section id="gallery" className="sumi-section">
               <div className="sumi-container">
                 <div
@@ -1130,7 +1439,7 @@ export function SumiInvitationExperience() {
                   <div>
                     <p className="sumi-eyebrow">06 / Album Momen</p>
                     <h2 className="sumi-section-title">
-                      Delapan Bingkai Menjelang Hari Akad
+                      Bingkai Menjelang Hari Akad
                     </h2>
                   </div>
                   <p className="sumi-section-sub">
@@ -1139,7 +1448,7 @@ export function SumiInvitationExperience() {
                 </div>
 
                 <div className="sumi-album-grid">
-                  {SUMI_WEDDING_CONFIG.galleryPlates.map((plate, index) => (
+                  {galleryPlates.map((plate, index) => (
                     <article
                       key={plate.id}
                       data-reveal="photo-curtain"
@@ -1190,6 +1499,7 @@ export function SumiInvitationExperience() {
                 </div>
               </div>
             </section>
+            )}
 
             <div className="sumi-chapter-break" aria-hidden="true">
               <span
@@ -1202,17 +1512,18 @@ export function SumiInvitationExperience() {
             <section id="rsvp" className="sumi-section">
               <div className="sumi-container">
                 <div className="sumi-rsvp-grid">
+                  {featureGifts && (
                   <div className="sumi-gift-column" data-reveal="split-left">
                     <p className="sumi-eyebrow">07 / Tanda Kasih &amp; Ucapan</p>
                     <h2 className="sumi-section-title">
                       Doa Restu &amp; Kehadiran Anda
                     </h2>
                     <p className="sumi-gift-intro">
-                      {SUMI_WEDDING_CONFIG.gifts.intro}
+                      {giftsIntro}
                     </p>
 
                     <div className="sumi-gift-list">
-                      {SUMI_WEDDING_CONFIG.gifts.accounts.map(
+                      {giftAccounts.map(
                         (account, idx) => {
                           const isCopied = copiedId === account.id;
                           return (
@@ -1268,9 +1579,39 @@ export function SumiInvitationExperience() {
                           );
                         }
                       )}
+                      {giftQrisUrl && (
+                        <div className="sumi-gift-card">
+                          <div className="sumi-gift-card__head">
+                            <Gift className="sumi-icon-sm" aria-hidden="true" />
+                            <span className="sumi-gift-card__bank">QRIS Amplop Digital</span>
+                          </div>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={giftQrisUrl}
+                            alt="QRIS Amplop Digital"
+                            className="mt-2 h-40 w-40 rounded-lg border border-stone-200 bg-white object-contain p-2"
+                          />
+                        </div>
+                      )}
+                      {giftShipping?.address && (
+                        <div className="sumi-gift-card">
+                          <div className="sumi-gift-card__head">
+                            <Gift className="sumi-icon-sm" aria-hidden="true" />
+                            <span className="sumi-gift-card__bank">
+                              {giftShipping.label || "Kirim Kado"}
+                            </span>
+                          </div>
+                          <p className="sumi-gift-card__holder">{giftShipping.address}</p>
+                          {giftShipping.phone && (
+                            <p className="sumi-gift-card__holder">{giftShipping.phone}</p>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
+                  )}
 
+                  {featureRsvp && (
                   <form
                     className="sumi-rsvp-form"
                     onSubmit={handleRsvpSubmit}
@@ -1282,6 +1623,24 @@ export function SumiInvitationExperience() {
                       <Heart className="sumi-icon-sm" aria-hidden="true" />
                       <span>Konfirmasi Kehadiran &amp; Ucapan</span>
                     </div>
+
+                    <input
+                      type="text"
+                      name="website"
+                      value={rsvpHoneypot}
+                      onChange={(event) => setRsvpHoneypot(event.target.value)}
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        left: "-9999px",
+                        width: "1px",
+                        height: "1px",
+                        opacity: 0,
+                        pointerEvents: "none",
+                      }}
+                    />
 
                     <div className="sumi-field">
                       <label htmlFor="sumi-rsvp-name" className="sumi-label">
@@ -1308,13 +1667,21 @@ export function SumiInvitationExperience() {
                     />
 
                     {rsvpAttendance === "hadir" && (
-                      <SumiDropdown
-                        id="sumi-rsvp-guests"
-                        label="Jumlah Tamu"
-                        value={rsvpGuests}
-                        options={GUEST_COUNT_OPTIONS}
-                        onChange={setRsvpGuests}
-                      />
+                      <div>
+                        <SumiDropdown
+                          id="sumi-rsvp-guests"
+                          label="Jumlah Tamu"
+                          value={clampedRsvpGuests}
+                          options={sumiGuestOptions}
+                          onChange={setRsvpGuests}
+                        />
+                        {typeof override?.guestMaxPax === "number" &&
+                          override.guestMaxPax >= 1 && (
+                            <p className="mt-1.5 text-xs opacity-75">
+                              Kuota maksimal {override.guestMaxPax} tamu untuk undangan ini.
+                            </p>
+                          )}
+                      </div>
                     )}
 
                     <div className="sumi-field">
@@ -1326,7 +1693,7 @@ export function SumiInvitationExperience() {
                         rows={4}
                         value={rsvpMessage}
                         onChange={(event) => setRsvpMessage(event.target.value)}
-                        placeholder="Tuliskan doa keberkahan untuk Raka & Kirana..."
+                        placeholder={`Tuliskan doa keberkahan untuk ${coupleShort}...`}
                         className="sumi-textarea"
                       />
                     </div>
@@ -1354,7 +1721,31 @@ export function SumiInvitationExperience() {
                       </p>
                     )}
                   </form>
+                  )}
                 </div>
+
+                {featureGuestBook && wishes.length > 0 && (
+                  <div className="mt-10 space-y-4 border-t border-black/10 pt-8">
+                    <p className="sumi-eyebrow">
+                      Ucapan &amp; Doa Tamu ({wishes.length})
+                    </p>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {wishes.map((wish) => (
+                        <article key={wish.id} className="sumi-gift-card">
+                          <div className="sumi-gift-card__head">
+                            <Heart className="sumi-icon-sm" aria-hidden="true" />
+                            <span className="sumi-gift-card__bank">
+                              {wish.name}
+                            </span>
+                          </div>
+                          <p className="sumi-gift-card__holder">
+                            {wish.message}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </section>
 
@@ -1377,11 +1768,10 @@ export function SumiInvitationExperience() {
                   {SUMI_WEDDING_CONFIG.salamPenutup}
                 </p>
                 <p className="sumi-footer__couple">
-                  {SUMI_WEDDING_CONFIG.coupleShort}
+                  {coupleShort}
                 </p>
                 <p className="sumi-footer__meta">
-                  {SUMI_WEDDING_CONFIG.dateDisplay} /{" "}
-                  {SUMI_WEDDING_CONFIG.hashtag}
+                  {dateDisplay} / {hashtagDisplay}
                 </p>
                 <button
                   type="button"
@@ -1390,6 +1780,18 @@ export function SumiInvitationExperience() {
                 >
                   Kembali ke Halaman Awal
                 </button>
+                {(!(
+                  override?.planTier === "platinum" &&
+                  content?.branding?.hidePoweredBy
+                ) ||
+                  content?.branding?.customFooterCredit?.trim()) && (
+                  <p className="mt-6 text-[11px] tracking-wider opacity-60">
+                    {override?.planTier === "platinum" &&
+                    content?.branding?.hidePoweredBy
+                      ? content?.branding?.customFooterCredit?.trim()
+                      : "Powered by Flower Garden"}
+                  </p>
+                )}
               </div>
             </footer>
           </main>
@@ -1451,10 +1853,8 @@ export function SumiInvitationExperience() {
                 className="sumi-btn"
                 onClick={() =>
                   setLightboxIndex(
-                    (lightboxIndex -
-                      1 +
-                      SUMI_WEDDING_CONFIG.galleryPlates.length) %
-                      SUMI_WEDDING_CONFIG.galleryPlates.length
+                    (lightboxIndex - 1 + galleryPlates.length) %
+                      galleryPlates.length
                   )
                 }
               >
@@ -1462,15 +1862,14 @@ export function SumiInvitationExperience() {
                 <span>Sebelumnya</span>
               </button>
               <span className="sumi-lightbox__counter">
-                {lightboxIndex + 1} / {SUMI_WEDDING_CONFIG.galleryPlates.length}
+                {lightboxIndex + 1} / {galleryPlates.length}
               </span>
               <button
                 type="button"
                 className="sumi-btn"
                 onClick={() =>
                   setLightboxIndex(
-                    (lightboxIndex + 1) %
-                      SUMI_WEDDING_CONFIG.galleryPlates.length
+                    (lightboxIndex + 1) % galleryPlates.length
                   )
                 }
               >

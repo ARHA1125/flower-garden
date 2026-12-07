@@ -12,6 +12,9 @@ export type EnvelopeGatePhase = "sealed" | "opening" | "opened";
 interface PolaroidOpeningGateProps {
   phase: EnvelopeGatePhase;
   guestName: string;
+  coupleShort?: string;
+  dateDisplay?: string;
+  locationDisplay?: string;
   calmMotion: boolean;
   onOpen: () => void;
 }
@@ -19,6 +22,9 @@ interface PolaroidOpeningGateProps {
 export function PolaroidOpeningGate({
   phase,
   guestName,
+  coupleShort,
+  dateDisplay,
+  locationDisplay,
   calmMotion,
   onOpen,
 }: PolaroidOpeningGateProps) {
@@ -57,7 +63,7 @@ export function PolaroidOpeningGate({
               />
             </div>
             <span className="ks-envelope-letter__names">
-              {KOREAN_SCRAPBOOK_CONFIG.coupleShort}
+              {coupleShort || KOREAN_SCRAPBOOK_CONFIG.coupleShort}
             </span>
             <span className="ks-envelope-letter__date">
               {KOREAN_SCRAPBOOK_CONFIG.dateStamp}
@@ -74,7 +80,7 @@ export function PolaroidOpeningGate({
             <div className="ks-envelope-pocket">
               <p className="ks-envelope-eyebrow">Undangan Walimatul &apos;Urs</p>
               <h1 id="ks-envelope-title" className="ks-envelope-couple">
-                {KOREAN_SCRAPBOOK_CONFIG.coupleShort}
+                {coupleShort || KOREAN_SCRAPBOOK_CONFIG.coupleShort}
               </h1>
 
               <div className="ks-envelope-recipient">
@@ -145,8 +151,8 @@ export function PolaroidOpeningGate({
         </button>
 
         <p className="ks-envelope-hint">
-          {KOREAN_SCRAPBOOK_CONFIG.dateDisplay} ·{" "}
-          {KOREAN_SCRAPBOOK_CONFIG.locationShort}
+          {dateDisplay || KOREAN_SCRAPBOOK_CONFIG.dateDisplay} ·{" "}
+          {locationDisplay || KOREAN_SCRAPBOOK_CONFIG.locationShort}
         </p>
       </div>
     </div>

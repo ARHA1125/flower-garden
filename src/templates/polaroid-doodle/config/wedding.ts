@@ -1,3 +1,76 @@
+export type PolaroidThemePresetKey = "sage" | "butter" | "dusty-rose" | "sky";
+
+export const POLAROID_THEME_PRESETS: Record<
+  PolaroidThemePresetKey,
+  {
+    label: string;
+    cottonBase: string;
+    washA: string;
+    washB: string;
+    washC: string;
+    washD: string;
+    gridInk: string;
+    dustA: string;
+    dustB: string;
+    dustC: string;
+  }
+> = {
+  sage: {
+    label: "Botanical Sage",
+    cottonBase: "#FDFBF7",
+    washA: "#DCE7F5",
+    washB: "#F6E5B2",
+    washC: "#F4DCD8",
+    washD: "#DDE8DF",
+    gridInk: "#8BAAD4",
+    dustA: "#8BAAD4",
+    dustB: "#D67B73",
+    dustC: "#6F8E78",
+  },
+  butter: {
+    label: "Warm Buttercream",
+    cottonBase: "#FEFCF5",
+    washA: "#F5E6BF",
+    washB: "#F7DE9C",
+    washC: "#F5DFCE",
+    washD: "#EDE4CC",
+    gridInk: "#B59D6B",
+    dustA: "#C7A049",
+    dustB: "#CF7B50",
+    dustC: "#8A6421",
+  },
+  "dusty-rose": {
+    label: "Sakura Dusty Rose",
+    cottonBase: "#FDF9F9",
+    washA: "#F7D6DC",
+    washB: "#F6E4D6",
+    washC: "#EBDFEA",
+    washD: "#F3DDE0",
+    gridInk: "#B58FA8",
+    dustA: "#B58FA8",
+    dustB: "#CF7286",
+    dustC: "#914756",
+  },
+  sky: {
+    label: "Periwinkle Sky",
+    cottonBase: "#FAFCFF",
+    washA: "#D5E4F7",
+    washB: "#E7EEF8",
+    washC: "#E4E8F5",
+    washD: "#DCE8F7",
+    gridInk: "#7B9EC9",
+    dustA: "#7B9EC9",
+    dustB: "#6E94C4",
+    dustC: "#375E8A",
+  },
+};
+
+export function isPolaroidThemePresetKey(
+  value?: string | null
+): value is PolaroidThemePresetKey {
+  return Boolean(value && value in POLAROID_THEME_PRESETS);
+}
+
 export interface ScrapbookTabItem {
   id: string;
   label: string;
