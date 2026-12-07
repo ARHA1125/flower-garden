@@ -33,11 +33,14 @@ import FooterSection from "./FooterSection";
 import MusicPlayer, { type MusicPlayerHandle } from "./MusicPlayer";
 import Particles from "./Particles";
 import ChapterNav from "./ChapterNav";
+import { useVisualEdit, VisualEditTrigger } from "@/components/VisualEditContext";
 
 export interface InvitationExperienceData {
   invitationId?: string;
   guestName?: string;
   themeKey?: string;
+  openingGreeting?: string;
+  openingDescription?: string;
   groom: {
     name: string;
     fullName: string;
@@ -131,8 +134,9 @@ export default function InvitationExperience({
 }: {
   data: InvitationExperienceData;
 }) {
+  const { enabled: visualEditEnabled } = useVisualEdit();
   const [coverPhase, setCoverPhase] = useState<"closed" | "opening" | "open">(
-    "closed"
+    visualEditEnabled ? "open" : "closed"
   );
   const isOpen = coverPhase !== "closed";
   const coverExited = coverPhase === "open";
@@ -532,6 +536,14 @@ export default function InvitationExperience({
         />
       )}
 
+      {coverExited && (
+        <VisualEditTrigger
+          section="music"
+          label="Edit Musik"
+          className="fixed bottom-5 left-5"
+        />
+      )}
+
       <div
         ref={stageRef}
         aria-hidden={!isOpen || undefined}
@@ -558,6 +570,8 @@ export default function InvitationExperience({
           groomName={data.groom.name}
           brideName={data.bride.name}
           date={data.akad.date}
+          openingGreeting={data.openingGreeting}
+          openingDescription={data.openingDescription}
           chapterNumber={chapterNumberMap.get("opening")}
           onExploreNext={
             isOpen ? () => scrollToChapter(nextAfterOpening) : undefined

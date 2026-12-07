@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Instagram } from "lucide-react";
 import ChapterFolio from "./ChapterFolio";
 import { TEMPLATE_ASSET_BASE } from "@/templates/royal-heirloom/config/wedding";
+import { VisualEditTrigger } from "@/components/VisualEditContext";
 
 interface PersonInfo {
   name: string;
@@ -19,10 +20,12 @@ function PersonPortrait({
   person,
   roleLabel,
   direction,
+  editSection,
 }: {
   person: PersonInfo;
   roleLabel: string;
   direction: "left" | "right";
+  editSection: "groom" | "bride";
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const hasPhoto = Boolean(person.photo && !imgFailed);
@@ -81,6 +84,11 @@ function PersonPortrait({
           style={{
             border: "1px solid color-mix(in srgb, var(--primary-light) 42%, transparent)",
           }}
+        />
+        <VisualEditTrigger
+          section={editSection}
+          label={editSection === "groom" ? "Edit Mempelai Pria" : "Edit Mempelai Wanita"}
+          className="absolute right-4 top-4"
         />
       </div>
 
@@ -217,11 +225,13 @@ export default function CoupleSection({
               person={groom}
               roleLabel="Mempelai Pria"
               direction="left"
+              editSection="groom"
             />
             <PersonPortrait
               person={bride}
               roleLabel="Mempelai Wanita"
               direction="right"
+              editSection="bride"
             />
           </div>
         </div>

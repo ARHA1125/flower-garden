@@ -179,6 +179,8 @@ export interface InvitationBrandingContent {
 }
 
 export interface InvitationContent {
+  openingGreeting?: string;
+  openingDescription?: string;
   couple?: InvitationCoupleContent;
   events?: InvitationEventsContent;
   story?: InvitationStoryItem[];

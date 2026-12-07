@@ -144,8 +144,8 @@ export const SUMI_WEDDING_CONFIG = {
   locationShort: "Pendopo Taman Sari, Yogyakarta",
   hashtag: "#RakaKirana2026",
   music: {
-    // Supports any YouTube link/ID or local audio file (e.g. "/templates/sumi-vows/audio/wedding.mp3")
-    src: "https://www.youtube.com/watch?v=OVlxbGND20A",
+    // Supports any YouTube link/ID or local audio file (pilih dari Perpustakaan Musik)
+    src: "",
     title: "Musik Latar Pernikahan",
   },
   coverLead:

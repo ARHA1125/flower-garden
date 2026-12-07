@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { X, ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import ChapterFolio from "./ChapterFolio";
 import { TEMPLATE_ASSET_BASE } from "@/templates/royal-heirloom/config/wedding";
+import { VisualEditTrigger } from "@/components/VisualEditContext";
 
 interface GalleryImage {
   src: string;
@@ -198,7 +199,8 @@ export default function GallerySection({
                 heading="Moment Bahagia"
                 align="left"
               />
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <VisualEditTrigger section="gallery" label="Edit Galeri Foto" />
                 <p
                   className="font-body text-xs font-medium tracking-wide sm:text-sm"
                   style={{ color: "var(--accent-ink)" }}

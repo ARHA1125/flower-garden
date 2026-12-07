@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CreditCard, Gift, Copy, Check } from "lucide-react";
 import ChapterFolio from "./ChapterFolio";
 import { TEMPLATE_ASSET_BASE } from "@/templates/royal-heirloom/config/wedding";
+import { VisualEditTrigger } from "@/components/VisualEditContext";
 
 interface GiftInfo {
   type: string;
@@ -96,6 +97,9 @@ export default function GiftSection({
             heading="Tanda Kasih"
             align="left"
           />
+          <div className="mt-4">
+            <VisualEditTrigger section="gifts" label="Edit Amplop & Kado" />
+          </div>
           <p
             data-reveal="card"
             data-reveal-delay="100"

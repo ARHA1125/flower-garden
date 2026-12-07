@@ -1856,23 +1856,38 @@ export default function AdminPage() {
                               {track.title}
                             </p>
                             <p className="truncate font-mono text-[11px] text-stone-400">
-                              {track.filename} · {(track.sizeBytes / (1024 * 1024)).toFixed(2)} MB
+                              {track.mimeType === 'video/youtube'
+                                ? track.url
+                                : `${track.filename} · ${(track.sizeBytes / (1024 * 1024)).toFixed(2)} MB`}
                             </p>
                           </div>
-                          <audio
-                            controls
-                            preload="none"
-                            src={resolveApiMediaUrl(track.url)}
-                            className="h-8 w-full sm:w-64"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => void handleDeleteMusic(track.filename)}
-                            aria-label={`Hapus ${track.filename}`}
-                            className="rounded-md border border-stone-200 p-2 text-stone-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
+                          {track.mimeType === 'video/youtube' ? (
+                            <a
+                              href={track.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center rounded-md border border-stone-200 bg-stone-50 px-3 py-1.5 text-[11px] font-medium text-stone-700 hover:bg-stone-100"
+                            >
+                              Pratinjau YouTube
+                            </a>
+                          ) : (
+                            <audio
+                              controls
+                              preload="none"
+                              src={resolveApiMediaUrl(track.url)}
+                              className="h-8 w-full sm:w-64"
+                            />
+                          )}
+                          {!track.filename.startsWith('preset-') && (
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteMusic(track.filename)}
+                              aria-label={`Hapus ${track.filename}`}
+                              className="rounded-md border border-stone-200 p-2 text-stone-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          )}
                         </div>
                       ))}
                     </div>

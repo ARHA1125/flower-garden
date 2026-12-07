@@ -65,6 +65,7 @@ import {
   EventCalendarButtons,
   LiveStreamPanel,
 } from "@/components/EventExtras";
+import { useVisualEdit, VisualEditTrigger } from "@/components/VisualEditContext";
 import type { GuestMessage } from "@/templates/royal-heirloom/lib/types";
 
 interface CountdownParts {
@@ -414,7 +415,10 @@ export function PolaroidInvitationExperience({
   const [calmOverride, setCalmOverride] = useState<boolean | null>(null);
   const calmMotion = calmOverride ?? prefersReducedMotion;
 
-  const [gatePhase, setGatePhase] = useState<EnvelopeGatePhase>("sealed");
+  const { enabled: visualEditEnabled } = useVisualEdit();
+  const [gatePhase, setGatePhase] = useState<EnvelopeGatePhase>(
+    visualEditEnabled ? "opened" : "sealed"
+  );
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [activeTabId, setActiveTabId] = useState<string>(SCRAPBOOK_TABS[0].id);
   const [countdown, setCountdown] = useState<CountdownParts | null>(null);
@@ -685,6 +689,14 @@ export function PolaroidInvitationExperience({
         />
       )}
 
+      {gatePhase === "opened" && (
+        <VisualEditTrigger
+          section="music"
+          label="Edit Musik"
+          className="fixed bottom-5 left-5"
+        />
+      )}
+
       {/* 3D Folding Korean Stationery Envelope Opening Gate */}
       <PolaroidOpeningGate
         phase={gatePhase}
@@ -823,8 +835,12 @@ export function PolaroidInvitationExperience({
                   </figure>
                 </div>
 
+                <div className="mb-3 flex justify-center">
+                  <VisualEditTrigger section="cover" label="Edit Pembuka & Deskripsi" />
+                </div>
                 <p className="ks-poster-lead">
-                  {KOREAN_SCRAPBOOK_CONFIG.heroPoster.subtitle}
+                  {content?.openingDescription?.trim() ||
+                    KOREAN_SCRAPBOOK_CONFIG.heroPoster.subtitle}
                 </p>
 
                 <button
@@ -843,9 +859,13 @@ export function PolaroidInvitationExperience({
               <div className="ks-container">
                 {/* Stationery Verse Slip */}
                 <div className="ks-verse-slip" data-reveal="sketch-pop">
-                  <p className="ks-salam">
-                    {KOREAN_SCRAPBOOK_CONFIG.salamPembuka}
-                  </p>
+                  <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
+                    <p className="ks-salam">
+                      {content?.openingGreeting?.trim() ||
+                        KOREAN_SCRAPBOOK_CONFIG.salamPembuka}
+                    </p>
+                    <VisualEditTrigger section="quote" label="Edit Ayat & Kutipan" />
+                  </div>
                   <blockquote className="ks-verse-quote">
                     &ldquo;{verse.quote}&rdquo;
                   </blockquote>
@@ -872,9 +892,12 @@ export function PolaroidInvitationExperience({
                       />
                     </div>
                     <div className="ks-profile-copy">
-                      <span className="ks-eyebrow">
-                        Mempelai Wanita · {brideOrigin}
-                      </span>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <span className="ks-eyebrow">
+                          Mempelai Wanita · {brideOrigin}
+                        </span>
+                        <VisualEditTrigger section="bride" label="Edit Wanita" />
+                      </div>
                       <h2 className="ks-profile-name">
                         {brideFull}
                       </h2>
@@ -908,9 +931,12 @@ export function PolaroidInvitationExperience({
                       />
                     </div>
                     <div className="ks-profile-copy">
-                      <span className="ks-eyebrow">
-                        Mempelai Pria · {groomOrigin}
-                      </span>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <span className="ks-eyebrow">
+                          Mempelai Pria · {groomOrigin}
+                        </span>
+                        <VisualEditTrigger section="groom" label="Edit Pria" />
+                      </div>
                       <h2 className="ks-profile-name">
                         {groomFull}
                       </h2>
@@ -930,7 +956,10 @@ export function PolaroidInvitationExperience({
 
                 {/* Scroll-Scrubbed Scrapbook Journey with Self-Drawing Dashed Path */}
                 <div className="ks-story-header" data-reveal="sketch-pop">
-                  <span className="ks-eyebrow">Lembar Perjalanan</span>
+                  <div className="mb-1 flex flex-wrap items-center justify-center gap-2">
+                    <span className="ks-eyebrow">Lembar Perjalanan</span>
+                    <VisualEditTrigger section="story" label="Edit Kisah Cinta" />
+                  </div>
                   <h2 className="ks-heading">
                     Jejak Kecil Menuju Hari Akad
                   </h2>
@@ -1100,9 +1129,13 @@ export function PolaroidInvitationExperience({
                         <span className="ks-ticket__code">
                           TIKET KEHADIRAN · {KOREAN_SCRAPBOOK_CONFIG.ticketCode}
                         </span>
-                        <span className="ks-ticket__date-pill">
-                          {calendarInfo.pillLabel}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <VisualEditTrigger section="akad" label="Edit Akad" />
+                          <VisualEditTrigger section="resepsi" label="Edit Resepsi" />
+                          <span className="ks-ticket__date-pill">
+                            {calendarInfo.pillLabel}
+                          </span>
+                        </div>
                       </div>
 
                       <h3 className="ks-ticket__venue">
@@ -1215,11 +1248,16 @@ export function PolaroidInvitationExperience({
                   </div>
                 </div>
 
-                <LiveStreamPanel
-                  variant="polaroid"
-                  liveStream={content?.liveStream}
-                  coupleNames={coupleShort}
-                />
+                <div className="mt-6">
+                  <div className="mb-2 flex justify-end">
+                    <VisualEditTrigger section="livestream" label="Edit Live Stream" />
+                  </div>
+                  <LiveStreamPanel
+                    variant="polaroid"
+                    liveStream={content?.liveStream}
+                    coupleNames={coupleShort}
+                  />
+                </div>
               </div>
             </section>
 
@@ -1237,8 +1275,11 @@ export function PolaroidInvitationExperience({
                       unoptimized
                       className="ks-camera-doodle"
                     />
-                    <div>
-                      <span className="ks-eyebrow">Album Polaroid Interaktif</span>
+                    <div className="flex-1">
+                      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                        <span className="ks-eyebrow">Album Polaroid Interaktif</span>
+                        <VisualEditTrigger section="gallery" label="Edit Galeri Foto" />
+                      </div>
                       <h2 className="ks-heading">
                         Tumpukan Foto di Meja Sketsa
                       </h2>
@@ -1288,7 +1329,10 @@ export function PolaroidInvitationExperience({
                   {/* Left: Folded Mini-Envelope Digital Gift Cards */}
                   {featureGifts && (
                   <div className="ks-amplop-col" data-reveal="slide-left">
-                    <span className="ks-eyebrow">Amplop Digital</span>
+                    <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                      <span className="ks-eyebrow">Amplop Digital</span>
+                      <VisualEditTrigger section="gifts" label="Edit Amplop & Kado" />
+                    </div>
                     <h2 className="ks-heading">Tanda Kasih &amp; Doa</h2>
                     <p className="ks-amplop-intro">
                       {giftsIntro}
@@ -1512,6 +1556,9 @@ export function PolaroidInvitationExperience({
             {/* MINIMALIST STATIONERY CLOSING FOOTER */}
             <footer className="ks-footer">
               <div className="ks-footer-card" data-reveal="sketch-pop">
+                <div className="mb-3 flex justify-center">
+                  <VisualEditTrigger section="footer" label="Edit Penutup & Hashtag" />
+                </div>
                 <p className="ks-footer-doa">
                   &ldquo;{KOREAN_SCRAPBOOK_CONFIG.doaBarakallah}&rdquo;
                 </p>

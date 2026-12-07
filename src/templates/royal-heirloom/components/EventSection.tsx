@@ -8,6 +8,7 @@ import {
 } from "@/components/EventExtras";
 import type { InvitationLiveStreamContent } from "@/lib/api";
 import { TEMPLATE_ASSET_BASE } from "@/templates/royal-heirloom/config/wedding";
+import { VisualEditTrigger } from "@/components/VisualEditContext";
 
 interface EventInfo {
   date: string;
@@ -26,6 +27,7 @@ function EventTimelineBlock({
   coupleNames,
   filename,
   side,
+  editSection,
 }: {
   stepNumber: string;
   title: string;
@@ -33,6 +35,7 @@ function EventTimelineBlock({
   coupleNames: string;
   filename: string;
   side: "left" | "right";
+  editSection: "akad" | "resepsi";
 }) {
   const formattedDate = new Date(event.date).toLocaleDateString("id-ID", {
     weekday: "long",
@@ -72,12 +75,18 @@ function EventTimelineBlock({
         >
           {title}
         </h3>
-        <span
-          className="font-display text-lg font-semibold tabular-nums"
-          style={{ color: "var(--accent-ink)" }}
-        >
-          {stepNumber}
-        </span>
+        <div className="flex items-center gap-2">
+          <VisualEditTrigger
+            section={editSection}
+            label={editSection === "akad" ? "Edit Akad" : "Edit Resepsi"}
+          />
+          <span
+            className="font-display text-lg font-semibold tabular-nums"
+            style={{ color: "var(--accent-ink)" }}
+          >
+            {stepNumber}
+          </span>
+        </div>
       </div>
 
       <div className="mt-6 flex items-baseline gap-3">
@@ -269,6 +278,7 @@ export default function EventSection({
               coupleNames={coupleNames}
               filename="akad-nikah.ics"
               side="left"
+              editSection="akad"
             />
             <EventTimelineBlock
               stepNumber="02"
@@ -277,14 +287,20 @@ export default function EventSection({
               coupleNames={coupleNames}
               filename="resepsi.ics"
               side="right"
+              editSection="resepsi"
             />
           </div>
 
-          <LiveStreamPanel
-            variant="royal"
-            liveStream={liveStream}
-            coupleNames={coupleNames}
-          />
+          <div className="mt-6">
+            <div className="mb-2 flex justify-end">
+              <VisualEditTrigger section="livestream" label="Edit Live Stream" />
+            </div>
+            <LiveStreamPanel
+              variant="royal"
+              liveStream={liveStream}
+              coupleNames={coupleNames}
+            />
+          </div>
         </div>
       </div>
     </section>

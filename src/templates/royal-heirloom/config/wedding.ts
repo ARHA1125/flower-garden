@@ -216,8 +216,8 @@ export const config = {
   ],
 
   music: {
-    src: "https://www.youtube.com/watch?v=OVlxbGND20A",
-    title: "Made For Me - JVKE & ZVC",
+    src: "",
+    title: "Musik Latar Pernikahan",
   },
 
   gallery: [

@@ -201,6 +201,30 @@ export default function VisualEditDrawer({
                 />
               </div>
               <div>
+                <label className={LABEL_CLASS}>Salam Pembuka</label>
+                <input
+                  type="text"
+                  placeholder="Assalamualaikum Warahmatullahi Wabarakatuh"
+                  value={content.openingGreeting || ""}
+                  onChange={(e) =>
+                    updateContent({ openingGreeting: e.target.value })
+                  }
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS}>Deskripsi Pembuka</label>
+                <textarea
+                  rows={3}
+                  placeholder="Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk turut merayakan hari bahagia pernikahan kami."
+                  value={content.openingDescription || ""}
+                  onChange={(e) =>
+                    updateContent({ openingDescription: e.target.value })
+                  }
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div>
                 <label className={LABEL_CLASS}>Hashtag Acara</label>
                 <input
                   type="text"
@@ -1005,12 +1029,23 @@ export default function VisualEditDrawer({
                           {isSelected ? "Dipilih" : "Pilih"}
                         </button>
                       </div>
-                      <audio
-                        controls
-                        preload="none"
-                        src={resolveApiMediaUrl(track.url)}
-                        className="h-8 w-full"
-                      />
+                      {track.mimeType === "video/youtube" ? (
+                        <a
+                          href={track.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center text-[11px] font-medium text-rose-700 hover:underline"
+                        >
+                          Pratinjau di YouTube
+                        </a>
+                      ) : (
+                        <audio
+                          controls
+                          preload="none"
+                          src={resolveApiMediaUrl(track.url)}
+                          className="h-8 w-full"
+                        />
+                      )}
                     </div>
                   );
                 })}

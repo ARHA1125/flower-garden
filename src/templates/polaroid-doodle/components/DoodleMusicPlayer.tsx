@@ -35,10 +35,13 @@ interface YTWindow {
       el: HTMLElement | string,
       opts: {
         videoId: string;
+        width?: number;
+        height?: number;
         playerVars?: Record<string, number | string>;
         events?: {
           onReady?: (event: { target: YTPlayerStub }) => void;
           onStateChange?: (event: { data: number }) => void;
+          onError?: () => void;
         };
       }
     ) => YTPlayerStub;
@@ -110,6 +113,7 @@ export const DoodleMusicPlayer = forwardRef<
   }, []);
 
   const startPlayback = useCallback(() => {
+    if (!src.trim()) return;
     const videoId = extractYouTubeId(src);
     if (!videoId) {
       const audio = audioRef.current;
@@ -131,7 +135,6 @@ export const DoodleMusicPlayer = forwardRef<
       if (typeof player.setVolume === "function") player.setVolume(45);
       if (typeof player.playVideo === "function") {
         player.playVideo();
-        notify(true);
       }
     } catch {
       notify(false);
@@ -177,6 +180,7 @@ export const DoodleMusicPlayer = forwardRef<
   );
 
   useEffect(() => {
+    if (!src.trim()) return;
     const videoId = extractYouTubeId(src);
     if (!videoId) {
       const audio = new Audio();
@@ -204,6 +208,8 @@ export const DoodleMusicPlayer = forwardRef<
 
       playerRef.current = new win.YT.Player(targetDiv, {
         videoId,
+        width: 200,
+        height: 200,
         playerVars: {
           autoplay: 0,
           controls: 0,
@@ -212,19 +218,25 @@ export const DoodleMusicPlayer = forwardRef<
           playsinline: 1,
           rel: 0,
           modestbranding: 1,
+          origin: window.location.origin,
         },
         events: {
           onReady: (event) => {
             if (cancelled) return;
             playerRef.current = event.target;
             readyRef.current = true;
+            const iframe = mountRef.current?.querySelector("iframe");
+            if (iframe) {
+              iframe.setAttribute("tabindex", "-1");
+              iframe.setAttribute("aria-hidden", "true");
+              iframe.setAttribute("allow", "autoplay; encrypted-media");
+            }
             if (pendingPlayRef.current) {
               pendingPlayRef.current = false;
               try {
                 event.target.unMute?.();
                 event.target.setVolume?.(45);
                 event.target.playVideo?.();
-                notify(true);
               } catch {
                 notify(false);
               }
@@ -235,6 +247,11 @@ export const DoodleMusicPlayer = forwardRef<
             // 1 = PLAYING, 2 = PAUSED, 0 = ENDED
             if (event.data === 1) notify(true);
             else if (event.data === 2 || event.data === 0) notify(false);
+          },
+          onError: () => {
+            if (cancelled) return;
+            pendingPlayRef.current = false;
+            notify(false);
           },
         },
       });

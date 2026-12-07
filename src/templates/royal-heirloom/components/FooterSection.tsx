@@ -2,6 +2,7 @@
 
 import { ArrowUp } from "lucide-react";
 import { TEMPLATE_ASSET_BASE } from "@/templates/royal-heirloom/config/wedding";
+import { VisualEditTrigger } from "@/components/VisualEditContext";
 
 export default function FooterSection({
   hashtag,
@@ -101,6 +102,10 @@ export default function FooterSection({
             loading="lazy"
             className="pointer-events-none mx-auto my-6 h-9 w-auto select-none opacity-85"
           />
+
+          <div className="mb-4 flex justify-center">
+            <VisualEditTrigger section="footer" label="Edit Penutup & Hashtag" />
+          </div>
 
           <p
             className="display-heading font-semibold"

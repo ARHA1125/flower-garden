@@ -1087,7 +1087,9 @@ export default function InvitationContentEditor({
                             {track.title}
                           </p>
                           <p className="truncate font-mono text-[10px] text-stone-400">
-                            {track.filename} · {(track.sizeBytes / (1024 * 1024)).toFixed(2)} MB
+                            {track.mimeType === 'video/youtube'
+                              ? 'YouTube Audio'
+                              : `${track.filename} · ${(track.sizeBytes / (1024 * 1024)).toFixed(2)} MB`}
                           </p>
                         </div>
                         <button
@@ -1107,12 +1109,23 @@ export default function InvitationContentEditor({
                           {isSelected ? 'Dipilih' : 'Pilih Lagu'}
                         </button>
                       </div>
-                      <audio
-                        controls
-                        preload="none"
-                        src={resolveApiMediaUrl(track.url)}
-                        className="h-8 w-full"
-                      />
+                      {track.mimeType === 'video/youtube' ? (
+                        <a
+                          href={track.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center text-[11px] font-medium text-rose-700 hover:underline"
+                        >
+                          Buka pratinjau di YouTube
+                        </a>
+                      ) : (
+                        <audio
+                          controls
+                          preload="none"
+                          src={resolveApiMediaUrl(track.url)}
+                          className="h-8 w-full"
+                        />
+                      )}
                     </div>
                   );
                 })}

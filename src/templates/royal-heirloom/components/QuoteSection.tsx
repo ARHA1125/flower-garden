@@ -2,6 +2,7 @@
 
 import ChapterFolio from "./ChapterFolio";
 import { TEMPLATE_ASSET_BASE } from "@/templates/royal-heirloom/config/wedding";
+import { VisualEditTrigger } from "@/components/VisualEditContext";
 
 interface Quote {
   text: string;
@@ -74,6 +75,9 @@ export default function QuoteSection({
           align="center"
           tone="dark"
         />
+        <div className="mt-4 flex justify-center">
+          <VisualEditTrigger section="quote" label="Edit Ayat & Kutipan" />
+        </div>
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

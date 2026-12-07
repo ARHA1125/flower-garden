@@ -2,11 +2,14 @@
 
 import { ArrowDown } from "lucide-react";
 import { TEMPLATE_ASSET_BASE } from "@/templates/royal-heirloom/config/wedding";
+import { VisualEditTrigger } from "@/components/VisualEditContext";
 
 interface HeroProps {
   groomName: string;
   brideName: string;
   date: string;
+  openingGreeting?: string;
+  openingDescription?: string;
   chapterNumber?: string;
   onExploreNext?: () => void;
 }
@@ -15,6 +18,8 @@ export default function HeroSection({
   groomName,
   brideName,
   date,
+  openingGreeting,
+  openingDescription,
   chapterNumber = "01",
   onExploreNext,
 }: HeroProps) {
@@ -91,13 +96,16 @@ export default function HeroSection({
 
       <div className="relative z-10 mx-auto my-auto grid w-full max-w-6xl grid-cols-1 items-end gap-10 py-12 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-8" data-motion="depth" data-depth="-18">
-          <p
-            data-reveal="fade"
-            className="font-body text-base font-medium sm:text-lg"
-            style={{ color: "var(--accent-ink)" }}
-          >
-            Assalamualaikum Warahmatullahi Wabarakatuh
-          </p>
+          <div className="mb-3 flex flex-wrap items-center gap-3">
+            <p
+              data-reveal="fade"
+              className="font-body text-base font-medium sm:text-lg"
+              style={{ color: "var(--accent-ink)" }}
+            >
+              {openingGreeting || "Assalamualaikum Warahmatullahi Wabarakatuh"}
+            </p>
+            <VisualEditTrigger section="cover" label="Edit Nama & Pembuka" />
+          </div>
 
           <h1
             className="display-heading mt-4 font-semibold sm:mt-5"
@@ -154,15 +162,18 @@ export default function HeroSection({
           className="flex flex-col justify-end border-l-0 pt-2 lg:col-span-4 lg:border-l lg:pl-8 lg:pt-0"
           style={{ borderColor: "var(--border-hairline)" }}
         >
-          <p
-            data-reveal="card"
-            data-reveal-delay="220"
-            className="font-body text-sm leading-relaxed sm:text-base"
-            style={{ color: "var(--ink-muted)" }}
-          >
-            Dengan memohon rahmat dan ridho Allah SWT, kami mengundang
-            Bapak/Ibu/Saudara/i untuk turut merayakan hari bahagia pernikahan kami.
-          </p>
+          <div className="space-y-2">
+            <VisualEditTrigger section="cover" label="Edit Deskripsi" />
+            <p
+              data-reveal="card"
+              data-reveal-delay="220"
+              className="font-body text-sm leading-relaxed sm:text-base"
+              style={{ color: "var(--ink-muted)" }}
+            >
+              {openingDescription ||
+                "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk turut merayakan hari bahagia pernikahan kami."}
+            </p>
+          </div>
 
           <div
             data-reveal="card"

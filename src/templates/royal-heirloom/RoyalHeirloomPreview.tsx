@@ -102,6 +102,8 @@ export default function RoyalHeirloomPreview({
     invitationId: override?.invitationId,
     guestName: override?.guestName,
     themeKey: activeThemeKey,
+    openingGreeting: content?.openingGreeting?.trim() || undefined,
+    openingDescription: content?.openingDescription?.trim() || undefined,
     groom: {
       name: groomName,
       fullName: override?.groomFullName?.trim() || groomName,

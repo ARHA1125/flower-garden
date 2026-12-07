@@ -65,6 +65,7 @@ import {
   EventCalendarButtons,
   LiveStreamPanel,
 } from "@/components/EventExtras";
+import { useVisualEdit, VisualEditTrigger } from "@/components/VisualEditContext";
 import type { GuestMessage } from "@/templates/royal-heirloom/lib/types";
 
 interface CountdownParts {
@@ -381,7 +382,10 @@ export function SumiInvitationExperience({
   const [calmOverride, setCalmOverride] = useState<boolean | null>(null);
   const calmMotion = calmOverride ?? prefersReducedMotion;
 
-  const [gatePhase, setGatePhase] = useState<SumiGatePhase>("sealed");
+  const { enabled: visualEditEnabled } = useVisualEdit();
+  const [gatePhase, setGatePhase] = useState<SumiGatePhase>(
+    visualEditEnabled ? "opened" : "sealed"
+  );
   const openTimerRef = useRef<number | null>(null);
   const [musicPlaying, setMusicPlaying] = useState(false);
 
@@ -756,6 +760,14 @@ export function SumiInvitationExperience({
         />
       )}
 
+      {gatePhase === "opened" && (
+        <VisualEditTrigger
+          section="music"
+          label="Edit Musik"
+          className="fixed bottom-5 left-5"
+        />
+      )}
+
       <SumiOpeningGate
         phase={gatePhase}
         guestName={guestName}
@@ -846,12 +858,16 @@ export function SumiInvitationExperience({
                     <span>{brideFirst}</span>
                   </h1>
 
+                  <div className="mb-3">
+                    <VisualEditTrigger section="cover" label="Edit Pembuka & Deskripsi" />
+                  </div>
                   <p
                     className="sumi-cover-lead"
                     data-reveal="line-rise"
                     style={revealDelayStyle(210)}
                   >
-                    {SUMI_WEDDING_CONFIG.coverLead}
+                    {content?.openingDescription?.trim() ||
+                      SUMI_WEDDING_CONFIG.coverLead}
                   </p>
 
                   <div
@@ -923,9 +939,13 @@ export function SumiInvitationExperience({
             <section id="story" className="sumi-section">
               <div className="sumi-container">
                 <div className="sumi-verse-callout" data-reveal="seal-stamp">
-                  <p className="sumi-salam">
-                    {SUMI_WEDDING_CONFIG.salamPembuka}
-                  </p>
+                  <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
+                    <p className="sumi-salam">
+                      {content?.openingGreeting?.trim() ||
+                        SUMI_WEDDING_CONFIG.salamPembuka}
+                    </p>
+                    <VisualEditTrigger section="quote" label="Edit Ayat & Kutipan" />
+                  </div>
                   <p className="sumi-eyebrow">
                     {openingVerse.eyebrow}
                   </p>
@@ -949,7 +969,10 @@ export function SumiInvitationExperience({
                 </div>
 
                 <div className="sumi-section-head" data-reveal="line-rise">
-                  <p className="sumi-eyebrow">02 / Perjalanan Cinta</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="sumi-eyebrow">02 / Perjalanan Cinta</p>
+                    <VisualEditTrigger section="story" label="Edit Kisah Cinta" />
+                  </div>
                   <h2 className="sumi-section-title">
                     Tiga Babak Menuju Ikatan Suci
                   </h2>
@@ -1094,9 +1117,12 @@ export function SumiInvitationExperience({
                       </span>
                     </div>
                     <div className="sumi-portrait-card__copy">
-                      <p className="sumi-eyebrow">
-                        Mempelai Pria / {groomOrigin}
-                      </p>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="sumi-eyebrow">
+                          Mempelai Pria / {groomOrigin}
+                        </p>
+                        <VisualEditTrigger section="groom" label="Edit Pria" />
+                      </div>
                       <h3 className="sumi-portrait-card__name">
                         {groomFull}
                       </h3>
@@ -1140,9 +1166,12 @@ export function SumiInvitationExperience({
                       </span>
                     </div>
                     <div className="sumi-portrait-card__copy">
-                      <p className="sumi-eyebrow">
-                        Mempelai Wanita / {brideOrigin}
-                      </p>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="sumi-eyebrow">
+                          Mempelai Wanita / {brideOrigin}
+                        </p>
+                        <VisualEditTrigger section="bride" label="Edit Wanita" />
+                      </div>
                       <h3 className="sumi-portrait-card__name">
                         {brideFull}
                       </h3>
@@ -1189,6 +1218,7 @@ export function SumiInvitationExperience({
                       <span className="sumi-event-card__num">
                         {SUMI_WEDDING_CONFIG.events.akad.index}
                       </span>
+                      <VisualEditTrigger section="akad" label="Edit Akad" />
                       <span className="sumi-eyebrow">
                         {SUMI_WEDDING_CONFIG.events.akad.eyebrow}
                       </span>
@@ -1268,6 +1298,7 @@ export function SumiInvitationExperience({
                       <span className="sumi-event-card__num sumi-event-card__num--dark">
                         {SUMI_WEDDING_CONFIG.events.reception.index}
                       </span>
+                      <VisualEditTrigger section="resepsi" label="Edit Resepsi" />
                       <span className="sumi-eyebrow sumi-eyebrow--dark">
                         {SUMI_WEDDING_CONFIG.events.reception.eyebrow}
                       </span>
@@ -1338,11 +1369,16 @@ export function SumiInvitationExperience({
                   </article>
                 </div>
 
-                <LiveStreamPanel
-                  variant="sumi"
-                  liveStream={content?.liveStream}
-                  coupleNames={`${groomFirst} & ${brideFirst}`}
-                />
+                <div className="mt-6">
+                  <div className="mb-2 flex justify-end">
+                    <VisualEditTrigger section="livestream" label="Edit Live Stream" />
+                  </div>
+                  <LiveStreamPanel
+                    variant="sumi"
+                    liveStream={content?.liveStream}
+                    coupleNames={`${groomFirst} & ${brideFirst}`}
+                  />
+                </div>
               </div>
             </section>
 
@@ -1442,9 +1478,12 @@ export function SumiInvitationExperience({
                       Bingkai Menjelang Hari Akad
                     </h2>
                   </div>
-                  <p className="sumi-section-sub">
-                    Ketuk salah satu bingkai untuk melihat potret ukuran penuh.
-                  </p>
+                  <div className="flex flex-col items-start gap-2 sm:items-end">
+                    <VisualEditTrigger section="gallery" label="Edit Galeri Foto" />
+                    <p className="sumi-section-sub">
+                      Ketuk salah satu bingkai untuk melihat potret ukuran penuh.
+                    </p>
+                  </div>
                 </div>
 
                 <div className="sumi-album-grid">
@@ -1514,7 +1553,10 @@ export function SumiInvitationExperience({
                 <div className="sumi-rsvp-grid">
                   {featureGifts && (
                   <div className="sumi-gift-column" data-reveal="split-left">
-                    <p className="sumi-eyebrow">07 / Tanda Kasih &amp; Ucapan</p>
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <p className="sumi-eyebrow">07 / Tanda Kasih &amp; Ucapan</p>
+                      <VisualEditTrigger section="gifts" label="Edit Amplop & Kado" />
+                    </div>
                     <h2 className="sumi-section-title">
                       Doa Restu &amp; Kehadiran Anda
                     </h2>
@@ -1767,6 +1809,9 @@ export function SumiInvitationExperience({
                 <p className="sumi-salam sumi-salam--footer">
                   {SUMI_WEDDING_CONFIG.salamPenutup}
                 </p>
+                <div className="mb-4 flex justify-center">
+                  <VisualEditTrigger section="footer" label="Edit Penutup & Hashtag" />
+                </div>
                 <p className="sumi-footer__couple">
                   {coupleShort}
                 </p>
