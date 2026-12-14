@@ -29,7 +29,6 @@ import {
 import {
   apiFetch,
   formatIdr,
-  resolveApiMediaUrl,
   type BillingOrder,
   type MusicTrack,
   type PlanTier,
@@ -41,6 +40,7 @@ import {
   type TemplateSlug,
 } from '@/templates/registry';
 import CustomSelect from '@/components/CustomSelect';
+import MusicLibraryPicker from '@/components/MusicLibraryPicker';
 
 interface AdminOverview {
   totalUsers: number;
@@ -1834,65 +1834,11 @@ export default function AdminPage() {
                   </button>
                 </form>
 
-                <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
-                  <div className="border-b border-stone-100 p-4">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-600">
-                      Daftar Lagu Tersedia ({musicTracks.length})
-                    </h3>
-                  </div>
-                  {musicTracks.length === 0 ? (
-                    <p className="p-6 text-center text-xs text-stone-400">
-                      Belum ada file musik di serve/uploads/music.
-                    </p>
-                  ) : (
-                    <div className="divide-y divide-stone-100">
-                      {musicTracks.map((track) => (
-                        <div
-                          key={track.filename}
-                          className="flex flex-wrap items-center justify-between gap-3 p-4"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-semibold text-stone-900">
-                              {track.title}
-                            </p>
-                            <p className="truncate font-mono text-[11px] text-stone-400">
-                              {track.mimeType === 'video/youtube'
-                                ? track.url
-                                : `${track.filename} · ${(track.sizeBytes / (1024 * 1024)).toFixed(2)} MB`}
-                            </p>
-                          </div>
-                          {track.mimeType === 'video/youtube' ? (
-                            <a
-                              href={track.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center rounded-md border border-stone-200 bg-stone-50 px-3 py-1.5 text-[11px] font-medium text-stone-700 hover:bg-stone-100"
-                            >
-                              Pratinjau YouTube
-                            </a>
-                          ) : (
-                            <audio
-                              controls
-                              preload="none"
-                              src={resolveApiMediaUrl(track.url)}
-                              className="h-8 w-full sm:w-64"
-                            />
-                          )}
-                          {!track.filename.startsWith('preset-') && (
-                            <button
-                              type="button"
-                              onClick={() => void handleDeleteMusic(track.filename)}
-                              aria-label={`Hapus ${track.filename}`}
-                              className="rounded-md border border-stone-200 p-2 text-stone-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <MusicLibraryPicker
+                  mode="admin"
+                  tracks={musicTracks}
+                  onDelete={(filename) => void handleDeleteMusic(filename)}
+                />
               </div>
             )}
 

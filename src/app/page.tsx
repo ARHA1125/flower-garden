@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Great_Vibes } from 'next/font/google';
 import { Check } from 'lucide-react';
-import { THEMES, WHATSAPP_NUMBER, getOrderWhatsAppUrl } from '@/lib/templates';
+import { THEMES, WHATSAPP_NUMBER } from '@/lib/templates';
 import ClientAreaLink from '@/components/ClientAreaLink';
 
 const PRICING_TIERS = [
@@ -153,14 +153,12 @@ export default function LandingPage() {
                     >
                       Review
                     </Link>
-                    <a
-                      href={getOrderWhatsAppUrl(theme.title)}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <Link
+                      href={`/register?template=${encodeURIComponent(theme.slug)}`}
                       className="py-2.5 px-4 bg-stone-900 text-white text-xs font-medium tracking-[0.2em] uppercase rounded-lg hover:bg-stone-800 transition"
                     >
                       Pesan
-                    </a>
+                    </Link>
                   </div>
                 ) : (
                   <button
@@ -244,14 +242,6 @@ export default function LandingPage() {
               className="w-full py-3 bg-stone-900 text-white text-center text-xs font-medium tracking-[0.25em] uppercase rounded-lg hover:bg-stone-800 transition"
             >
               LETS CONTACT
-            </a>
-            <a
-              href="https://shopee.co.id"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-3 bg-white/75 backdrop-blur-sm text-stone-900 text-center text-xs font-medium tracking-[0.25em] uppercase rounded-lg hover:bg-white transition"
-            >
-              SHOPEE
             </a>
           </footer>
         </div>

@@ -19,6 +19,7 @@ import DeviceLockGate from "@/components/DeviceLockGate";
 import GuestQrPassModal from "@/components/GuestQrPassModal";
 import InvitationOpenTracker from "@/components/InvitationOpenTracker";
 import { formatDisplayDate } from "@/lib/invitation-helpers";
+import { TEMPLATE_REGISTRY, type TemplateSlug } from "@/templates/registry";
 import type { GuestMessage } from "@/templates/royal-heirloom/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,7 @@ interface PublicInvitationResponse {
   guestName?: string;
   guestMessages?: GuestMessage[];
   accessStatus?: PublicAccessStatus;
+  isOwnerPreview?: boolean;
   lockedDeviceLabel?: string | null;
   lockedAt?: string | null;
   guestTicket?: PublicGuestTicket;
@@ -209,7 +211,12 @@ export default async function PublicInvitationPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ to?: string; theme?: string }>;
+  searchParams: Promise<{
+    to?: string;
+    theme?: string;
+    template?: string;
+    preview?: string;
+  }>;
 }) {
   const { slug } = await params;
   const query = await searchParams;
@@ -262,8 +269,16 @@ export default async function PublicInvitationPage({
     content: inv.content,
   };
 
+  const requestedTemplate = query.template?.trim();
+  const activeTemplateId: string =
+    payload.isOwnerPreview &&
+    requestedTemplate &&
+    TEMPLATE_REGISTRY.some((tpl) => tpl.slug === requestedTemplate)
+      ? (requestedTemplate as TemplateSlug)
+      : inv.template_id;
+
   const templateNode =
-    inv.template_id === "sumi-vows" ? (
+    activeTemplateId === "sumi-vows" ? (
       <SumiVowsLayout>
         <SumiVowsPreview
           presetKey={override.themePreset}
@@ -271,7 +286,7 @@ export default async function PublicInvitationPage({
           guestMessages={payload.guestMessages}
         />
       </SumiVowsLayout>
-    ) : inv.template_id === "polaroid-doodle" ? (
+    ) : activeTemplateId === "polaroid-doodle" ? (
       <PolaroidDoodleLayout>
         <PolaroidDoodlePreview
           presetKey={override.themePreset}
@@ -289,13 +304,19 @@ export default async function PublicInvitationPage({
       </RoyalHeirloomLayout>
     );
 
+  const isOwnerPreviewMode = Boolean(
+    payload.isOwnerPreview && query.preview === "1"
+  );
+
   return (
     <>
-      <InvitationOpenTracker
-        slug={inv.slug}
-        guestCode={query.to?.trim() || undefined}
-        claimDeviceLock={payload.accessStatus === "needs_claim"}
-      />
+      {!isOwnerPreviewMode && (
+        <InvitationOpenTracker
+          slug={inv.slug}
+          guestCode={query.to?.trim() || undefined}
+          claimDeviceLock={payload.accessStatus === "needs_claim"}
+        />
+      )}
       {templateNode}
       {payload.guestTicket ? (
         <GuestQrPassModal

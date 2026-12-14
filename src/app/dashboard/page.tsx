@@ -87,6 +87,20 @@ type ClientMenuTab =
   | 'rsvp'
   | 'billing';
 
+const RESERVED_SLUGS = new Set([
+  'admin',
+  'api',
+  'checkin',
+  'dashboard',
+  'images',
+  'login',
+  'partner',
+  'preview',
+  'register',
+  'templates',
+  '_next',
+]);
+
 const MENU_ITEMS: Array<{
   id: ClientMenuTab;
   label: string;
@@ -1114,11 +1128,17 @@ export default function DashboardPage() {
     return true;
   });
 
+  const hasReservedSlug = RESERVED_SLUGS.has(
+    invitation.slug.trim().toLowerCase()
+  );
+
   const previewIframeSrc =
-    previewMode === 'live'
-      ? `/${invitation.slug}?theme=${encodeURIComponent(
-          invitation.theme_preset || 'gold'
-        )}&to=Budi+%26+Partner`
+    previewMode === 'live' && !hasReservedSlug
+      ? `/${invitation.slug}?template=${encodeURIComponent(
+          activeTemplateEntry.slug
+        )}&theme=${encodeURIComponent(
+          invitation.theme_preset || activeTemplateEntry.presets[0] || 'gold'
+        )}&to=Budi+%26+Partner&preview=1`
       : `${activeTemplateEntry.route}?theme=${encodeURIComponent(
           invitation.theme_preset || activeTemplateEntry.presets[0] || 'gold'
         )}&to=Budi+%26+Partner`;
@@ -1818,6 +1838,12 @@ export default function DashboardPage() {
                       </Link>
                     </div>
                   </div>
+
+                  {hasReservedSlug && (
+                    <div className="border-b border-amber-500/30 bg-amber-500/15 px-4 py-2.5 text-xs text-amber-200">
+                      Slug <code className="font-mono font-semibold">/{invitation.slug}</code> bentrok dengan rute sistem dan menampilkan demo template sebagai pengganti. Ubah slug undangan di Admin Console (misal: <code className="font-mono">undangan-{invitation.slug}</code>) agar pratinjau langsung dapat dimuat.
+                    </div>
+                  )}
 
                   <div className="flex justify-center bg-stone-950 p-4">
                     <div
